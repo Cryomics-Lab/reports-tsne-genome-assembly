@@ -63,7 +63,8 @@ with open(f"{OUT}/worms.csv", "w") as f:
         for r in rows:
             f.write(f"{name},{float(r[1]):.1f},{float(r[2]):.1f},{int(r[0].split('|')[2]) / 1e3:.1f}\n")
 
-# dot plots: rank in the 1D map against position along the concatenated genomes, <= 3000 points per map
+# dot plots: rank in the 1D map (and angle, for circle maps) against position along the concatenated genomes,
+# <= 3000 points per map
 res = {json.loads(l)["tag"]: json.loads(l) for l in open(f"{HERE}/all_results.jsonl")}
 rng = np.random.default_rng(1)
 dots = {}
@@ -96,6 +97,9 @@ for tag, r in res.items():
                      joined=round(r["joined"], 3), total_kb=round(acc / 1e3), genomes=[GEN.get(g, meta[g][1]) for g in SETS[base]],
                      rank=np.round(rank[keep] / len(x) * 1000).astype(int).tolist(),
                      pos=np.round(pos[keep] / 1e3).astype(int).tolist(), g=gi[keep].tolist())
+    dots[key]["glen"] = [round(sum(ln[k] for k in ln if k.startswith(g + "|")) / 1e3) for g in SETS[base]]   # kb per genome
+    if head[1] == "angle":   # circle maps: angle on the circle in tenths of a degree, for the polar view
+        dots[key]["ang"] = np.round(x[keep] * 10).astype(int).tolist()
 json.dump(dots, open(f"{OUT}/dotplots.json", "w"), separators=(",", ":"))
 
 # all scored 1D / circle runs
