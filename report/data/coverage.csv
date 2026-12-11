@@ -1,14 +1,14 @@
 pieces,coverage,map,nn_overlap,nn_near,chance_overlap,chance_near
 tiles,10,line,0.8633,0.9737,0.0033,0.0125
-tiles,10,circle,0.8627,0.9777,0.003,0.0122
-reads,10,circle,0.8682,0.9761,0.005,0.0185
-reads,20,circle,0.9637,0.9883,0.0048,0.0185
-reads,50,circle,0.9829,0.988,0.0047,0.0193
-reads,5,circle,0.5806,0.8173,0.0038,0.0172
-tiles,5,circle,0.3611,0.839,0.0035,0.0142
-tiles,2,circle,0.1641,0.4583,0.0054,0.0139
-tiles,20,circle,0.9852,0.9864,0.0039,0.0141
-tiles,1,circle,0.0,0.0298,0.0032,0.0109
+tiles,10,circle,0.8562,0.944,0.003,0.0122
+reads,10,circle,0.8538,0.9401,0.005,0.0185
+reads,20,circle,0.969,0.9906,0.0048,0.0185
+reads,50,circle,0.9957,0.9981,0.0047,0.0193
+reads,5,circle,0.5454,0.7257,0.0038,0.0172
+tiles,5,circle,0.3456,0.7743,0.0035,0.0142
+tiles,2,circle,0.1599,0.4268,0.0054,0.0139
+tiles,20,circle,0.9924,0.9927,0.0039,0.0141
+tiles,1,circle,0.0,0.0247,0.0032,0.0109
 reads,10,plane with dedup,0.8777,0.9829,0.0048,0.0199
 reads,20,plane with dedup,0.9813,0.9954,0.0045,0.0184
 reads,50,plane with dedup,0.9969,0.9985,0.0045,0.018

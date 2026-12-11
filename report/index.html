@@ -44,7 +44,7 @@
 <p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
 <h1>Can you assemble a genome with t-SNE?</h1>
 <p class="r-dek">Our t-SNE maps of nanopore reads grow long worms where coverage is high. We simulated reads from finished genomes to see whether the worms follow the chromosome, then tried a one-dimensional t-SNE as an assembler.</p>
-<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-11">11 Dec 2026</time></span><span>Last revised <time datetime="2026-12-11">11 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/035d859">Code</a></li><li><a href="https://data.gtdb.ecogenomic.org/releases/release232/">GTDB release 232</a></li><li><a href="https://github.com/rec3141/fastsne/tree/2e6eefa">fastsne (commit 2e6eefa)</a></li></ul></div></div>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-11">11 Dec 2026</time></span><span>Last revised <time datetime="2026-12-11">11 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/c5dbf9a">Code</a></li><li><a href="https://data.gtdb.ecogenomic.org/releases/release232/">GTDB release 232</a></li><li><a href="https://github.com/rec3141/fastsne/tree/d057263">fastsne (commit d057263)</a></li></ul></div></div>
 <p class="r-ai"><strong>How this was made.</strong> Claude Opus 5.5 added line and circle modes to fastsne, designed and ran the simulations, and drafted the analysis code, text and figures from the results. <strong>Not yet reviewed by a person.</strong></p>
 </header>
 <!-- /r:title -->
@@ -59,7 +59,7 @@
       <li>How chain-like a read's neighbourhood is tracks coverage. The intrinsic dimension of a read's 48 nearest neighbours in k-mer space fell from about 14 at 1× to 3 at 50× (5 kb reads), and in a mix of five genomes at different depths each genome's reads ranked in order of depth. Sequencing errors raise every value, so an absolute depth needs a curve made at the right error rate.</li>
       <li>Overlap draws the worms, not composition: with 5 kb windows that did not overlap, 3% of map neighbours lay within 10 kb of each other in the genome, against 1.5% by chance.</li>
       <li>A one-dimensional t-SNE put overlapping pieces in order but shuffled the stretches it built: NG50 rose from about 2 kb for 1 kb pieces to 52–112 kb for 20 kb pieces.</li>
-      <li>Five genomes in one map separated almost perfectly, with at least 99.9% of neighbouring pieces of 2 kb or longer from the same genome, but ordering them took far more iterations.</li>
+      <li>Five genomes in one map separated almost perfectly, with at least 99.9% of neighbouring pieces of 2 kb or longer from the same genome, but ordering them on a line took far more iterations. A circle whose radius is optimised with the map reached in 2,000 iterations the order the line reached in 30,000 (NG50 41 kb against 16 kb at 2,000 iterations for 10 kb windows).</li>
       <li>Random seeds and the starting layout changed NG50 by a few kilobases. Piece length, 5-mers rather than 4-mers and the number of iterations mattered much more.</li>
     </ul>
   </div>
@@ -230,8 +230,7 @@
     diagonals are stretches put in the right order. Circle maps: each piece is a bar standing on the t-SNE circle at
     its angle, and the bar's height is where the piece starts in the genome (for a mixture, how far along its own
     genome, in percent). A perfect assembly would be one spiral per genome; stretches put in the right order are
-    short ramps, rising or falling. Where the pieces fill less than 300° of the circle (the map's ends had not met),
-    their arc is stretched to the full circle, with its two ends at the top; the legend gives the arc they fill. Up to 3,000 pieces per map are drawn. Windows overlap ten times;
+    short ramps, rising or falling. The legend gives the arc of the circle the pieces fill. Up to 3,000 pieces per map are drawn. Windows overlap ten times;
     "reads" are simulated reads with a median length of 5 kb at the coverage shown.</figcaption>
     <details class="r-table" id="dot-table"></details>
   </figure>
@@ -286,22 +285,40 @@
   <p>Inside each block the order was worse than for the same genome alone. With 10 kb windows the five-genome
   mix reached an NG50 of 16 kb, against 46–55 kb for its members alone, and the 20-genome mix 12 kb. This is the
   slow untangling again: a longer line needs more iterations. With 30,000 iterations the five-genome mix reached
-  an NG50 of 41 kb and joined 92% of neighbouring windows, close to the single genomes at the default 1,750.</p>
+  an NG50 of 41 kb and joined 92% of neighbouring windows, close to the single genomes at the default 1,750. A
+  circle got there in the default number (see <a href="#circle">Closing the circle</a>).</p>
 
   <h2 id="circle">Closing the circle</h2>
   <p>Most bacterial chromosomes are circular, and a line has two ends that a genome does not. We also embedded
   the pieces on a circle, with the t-SNE kernel acting on the straight-line distance between points on it, so
   that the map can close the way the chromosome does. The circle starts, like the line, with all pieces in a small
-  arc, which grows as the map spreads out. With a circumference of one unit per five pieces and 1,750 iterations,
-  the arc went all the way round only for maps of fewer than about 2,000 overlapping pieces. A 1.56 Mb genome in 20 kb or
-  10 kb windows filled 356–358° of the circle, in 5 kb windows 224°, and in 2 kb windows 90°. The five-genome mix
-  filled 6–112° (<a data-fig="fig-dots"></a>, Map: circle). For most maps, then, the circle behaved as a curved
-  line and its ends never met.</p>
-  <p>On the six maps where it did wrap round (20 kb windows of all but <i>Stenotrophomonas</i>, and 10 kb windows of
-  the two smallest genomes), NG50 on the circle was 92–134 kb against 70–112 kb on the line. Map by map that is
-  between 6% worse and 19% better, and it never closed a genome. The breaks come from the neighbour graph and the
-  optimisation, not from the ends of the line. A smaller circle or more iterations would let larger maps wrap
-  round; we did not test either.</p>
+  arc. Its radius is not fixed: it is optimised along with the positions, by the same gradient descent on the
+  same objective, so the ring grows as the map spreads out, and its two ends always meet. Every circle map filled
+  347–360° of its circle.</p>
+  <p>The circle helped where the line was slow, and only there. On every mixture it beat the line: the five-genome
+  mix in 10 kb windows reached an NG50 of 41 kb against 16 kb on the line, in 5 kb windows 16 kb against 7 kb, and
+  as 50× reads 48 kb against 25 kb, with the genomes as cleanly apart as before (99.9% or more of neighbouring
+  pieces from the same genome). The 41 kb is what the line reached only after 30,000 iterations, and 30,000
+  iterations on the circle gave 41 kb again. For single genomes it depended on the size of the map. From about
+  7,000 pieces up, the circle's NG50 was 0.8 to 2.4 times the line's (median 1.1), best for the shortest windows
+  of the larger genomes (<i>Stenotrophomonas</i> in 2 kb windows: 8.2 kb against 3.4 kb). Below that it was 0.6
+  to 1.2 times the line's (median 0.84), and worse on 29 of 36 maps (the 1.56 Mb genome in 20 kb windows: 66 kb
+  against 112 kb). So the circle seems to reach a good order sooner, not a better one; where the line has already
+  finished, the circle loses a little. We
+  do not know why. The largest contig on any circle was 10% of its genome, so the circle closed no genome either
+  (<a data-fig="fig-anim"></a>).</p>
+
+  <figure id="fig-anim">
+    <video controls muted playsinline preload="none" poster="img/mix5_circle_poster.jpg" width="720" height="720"
+      style="width:100%;height:auto;max-width:720px" aria-label="Animation of the five-genome mix on a t-SNE circle, from the first iteration to the last">
+      <source src="img/mix5_circle.mp4" type="video/mp4">
+    </video>
+    <figcaption>The five-genome mix (10 kb windows, 5-mers) on a t-SNE circle, every fifth of its 2,000
+    iterations. Each window is a dot: its angle is its position on the circle, its distance from the centre how far
+    along its own genome it starts, and its colour its genome. The genomes take their own arcs during early
+    exaggeration, the first 250 iterations; ordered stretches show as dots that rise or fall steadily with angle.
+    The angles are drawn as they are: the radius, which grows from 1 to 199 map units, is not shown.</figcaption>
+  </figure>
 
   <h2 id="discussion">Discussion</h2>
   <p>The worms in our maps are what we suspected. Where coverage is high, a t-SNE map of read composition
@@ -335,8 +352,12 @@
   dimensions, 48 nearest neighbours, perplexity 16, 250 iterations at early exaggeration 12 and 1,750 in all,
   learning rate N/12, starting layout from the first principal components. The one-dimensional mode
   (<code>--dims 1</code>) computes repulsion by a 1D FFT on a grid of spacing 0.05, with a measured error of the
-  repulsive force of 0.5%. The circle (<code>--circle auto</code>) has a circumference of N/5 and an exact periodic
-  1D FFT over the angle; it starts all points in a small arc, as the line does. Two-dimensional maps used the
+  repulsive force of 0.5%. The circle (<code>--circle auto</code>) uses an exact periodic 1D FFT over the angle
+  and starts all points in a small arc, as the line does. Its radius starts at 1 and takes gradient steps on the
+  same objective as the points, with their momentum and gains: scaling the radius at fixed angles changes the
+  objective by (exaggeration × Σp<sub>ij</sub>(1 − w<sub>ij</sub>) − 1 + Σw<sub>ij</sub><sup>2</sup>/Z)/2. The
+  animation in <a data-fig="fig-anim"></a> was drawn from the positions fastsne writes with <code>--trace</code>
+  (<code>anim_circle.py</code>). Two-dimensional maps used the
   default planar mode.</p>
   <p><b>Worms.</b> Single-linkage clusters of each two-dimensional read map: reads closer than a cutoff in map units
   (2, 3 or 5; fastsne's maps of these reads are 70 to 280 units across, with a median nearest-neighbour distance
@@ -350,7 +371,7 @@
   is the length of the union of their pieces on the genome. NG50 is the length of the contig that brings the sum
   of contig lengths past half the total genome length. Map neighbours were the ten nearest points in the map
   (angular distance on the circle).</p>
-  <p><b>Software.</b> fastsne at commit <a href="https://github.com/rec3141/fastsne/tree/2e6eefa"><code>2e6eefa</code></a> (CPU build, GCC 13.3, FFTW 3.3.11), Python 3.12
+  <p><b>Software.</b> fastsne at commit <a href="https://github.com/rec3141/fastsne/tree/d057263"><code>d057263</code></a> (CPU build, GCC 13.3, FFTW 3.3.11), Python 3.12
   with NumPy 2.4 and SciPy 1.17. The experiment scripts and all results are in the report's repository.</p>
 </article>
 
