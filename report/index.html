@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- r:head -->
+<title>Can you assemble a genome with t-SNE? — Cryomics Lab</title>
+<meta name="description" content="In t-SNE maps of simulated 5 kb reads at 20× coverage, 98% of each read&#x27;s nearest map neighbours overlap it in the genome: the worms in our nanopore maps are stretches of chromosome, drawn by overlap rather than composition. A one-dimensional t-SNE puts overlapping pieces in order over tens of kilobases, but shuffles those stretches, so it does not assemble a genome.">
+<link rel="canonical" href="https://cryomics.org/reports/tsne-genome-assembly/">
+<meta name="author" content="R. Eric Collins">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can you assemble a genome with t-SNE?">
+<meta property="og:description" content="In t-SNE maps of simulated 5 kb reads at 20× coverage, 98% of each read&#x27;s nearest map neighbours overlap it in the genome: the worms in our nanopore maps are stretches of chromosome, drawn by overlap rather than composition. A one-dimensional t-SNE puts overlapping pieces in order over tens of kilobases, but shuffles those stretches, so it does not assemble a genome.">
+<meta property="og:url" content="https://cryomics.org/reports/tsne-genome-assembly/">
+<meta property="og:image" content="https://cryomics.org/reports/tsne-genome-assembly/img/thumb.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204d">
+<link rel="stylesheet" href="/assets/css/report.css?v=20261210c">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<!-- /r:head -->
+<style>
+  #worm-chart, #dot-chart { position: relative; }
+  #worm-legend canvas { margin: 0 .3em; border-radius: 2px; }
+</style>
+</head>
+<body class="report">
+<!-- r:nav -->
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="/">Cryomics Lab</a>
+  <a href="/people/">People</a>
+  <a href="/projects/">Projects</a>
+  <a href="/publications/">Publications</a>
+  <a href="/data/">Data</a>
+  <a href="/code/">Code</a>
+  <a href="/reports/">Reports</a>
+  <a href="/outreach/">Outreach</a>
+  <a href="/photos/">Photos</a>
+  <a href="/archives/" class="hide-sm">Archive</a>
+</div></nav>
+<!-- /r:nav -->
+<main>
+<!-- r:title -->
+<header class="r-head">
+<p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
+<h1>Can you assemble a genome with t-SNE?</h1>
+<p class="r-dek">Our t-SNE maps of nanopore reads grow long worms where coverage is high. We simulated reads from finished genomes to see whether the worms follow the chromosome, then tried a one-dimensional t-SNE as an assembler.</p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-11">11 Dec 2026</time></span><span>Last revised <time datetime="2026-12-11">11 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/f38b5d9">Code</a></li><li><a href="https://data.gtdb.ecogenomic.org/releases/release232/">GTDB release 232</a></li><li><a href="https://github.com/rec3141/fastsne/tree/2e6eefa">fastsne (commit 2e6eefa)</a></li></ul></div></div>
+<p class="r-ai"><strong>How this was made.</strong> Claude Opus 5.5 added line and circle modes to fastsne, designed and ran the simulations, and drafted the analysis code, text and figures from the results. <strong>Not yet reviewed by a person.</strong></p>
+</header>
+<!-- /r:title -->
+
+<article class="r-body">
+  <nav class="r-toc"></nav>
+
+  <div class="r-key">
+    <h4>Key findings</h4>
+    <ul>
+      <li>In two-dimensional t-SNE maps of simulated 5 kb reads at 20× coverage, 98% of each read's ten nearest map neighbours overlapped it in the genome, against 0.5% for random reads.</li>
+      <li>How chain-like a read's neighbourhood is tracks coverage. The intrinsic dimension of a read's 48 nearest neighbours in k-mer space fell from about 14 at 1× to 3 at 50× (5 kb reads), and in a mix of five genomes at different depths each genome's reads ranked in order of depth. Sequencing errors raise every value, so an absolute depth needs a curve made at the right error rate.</li>
+      <li>Overlap draws the worms, not composition: with 5 kb windows that did not overlap, 3% of map neighbours lay within 10 kb of each other in the genome, against 1.5% by chance.</li>
+      <li>A one-dimensional t-SNE put overlapping pieces in order but shuffled the stretches it built: NG50 rose from about 2 kb for 1 kb pieces to 52–112 kb for 20 kb pieces.</li>
+      <li>Five genomes in one map separated almost perfectly, with at least 99.9% of neighbouring pieces of 2 kb or longer from the same genome, but ordering them took far more iterations.</li>
+      <li>Random seeds and the starting layout changed NG50 by a few kilobases. Piece length, 5-mers rather than 4-mers and the number of iterations mattered much more.</li>
+    </ul>
+  </div>
+
+  <h2 id="introduction">Introduction</h2>
+  <p>We use t-SNE <cite data-ref="vandermaaten2008"></cite> to draw maps of nanopore reads by their k-mer composition,
+  with our own implementation, fastsne, which handles hundreds of millions of reads. Most of a map is blobs: reads
+  from one genome sit together because a genome's composition is fairly uniform. Genomes with very high coverage
+  look different. They are drawn as long, thin worms and rings.</p>
+  <p>We suspected that a worm is a chromosome laid out end to end. At high coverage, a read's nearest neighbours in
+  k-mer space are the reads that overlap it, because overlapping reads share most of their sequence. Those reads
+  overlap further reads in turn, so the neighbour graph becomes a chain along the genome, and t-SNE draws a chain
+  as a line. In one barcode the reads of such a genome shared about half of their neighbours with their own
+  neighbours, against a median of a fifth for all reads.<span class="r-fn">fastsne's <code>--dedup</code> option
+  uses this signal to shrink such groups into compact blobs, so the rest of the map stays readable.</span></p>
+  <p>Real reads come without a true position, so we simulated reads and genome windows from finished genomes,
+  where the position of every piece is known. That let us ask two questions. Do the worms follow the chromosome?
+  And if they do, can a t-SNE with a single dimension put the pieces back in order, that is, assemble the genome?</p>
+  <aside class="r-side">One-dimensional t-SNE is not new: <cite data-ref="linderman2019"></cite> used it to order
+  genes for heatmaps. fastsne's repulsion uses their interpolation on a grid, here in one dimension.</aside>
+
+  <h2 id="worms">The worms follow the chromosome</h2>
+  <p>We simulated reads from <i>Hydrogenobaculum</i>, a closed 1.56 Mb genome, at coverages from 1× to 50× and
+  median read lengths of 2, 5 and 10 kb, and mapped their 5-mer profiles in two dimensions with fastsne's default
+  settings. At 20× coverage the map is all worms, and colouring each read by its position along the genome shows a
+  smooth gradient along every worm (<a data-fig="fig-worms"></a>). At 5× the worms break into short dashes, and
+  at 1× the reads are a cloud of single points.</p>
+
+  <figure id="fig-worms" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Coverage <input id="worm-cov" type="range" min="0" max="9" step="1" value="7" aria-valuetext="20×"> <output id="worm-covv">20×</output></label>
+      <span role="group" aria-label="Median read length">Median read length
+        <label><input type="radio" name="worm-len" value="2000"> 2 kb</label>
+        <label><input type="radio" name="worm-len" value="5000" checked> 5 kb</label>
+        <label><input type="radio" name="worm-len" value="10000"> 10 kb</label></span>
+    </div>
+    <div id="worm-chart"></div>
+    <div class="r-legend" id="worm-legend"></div>
+    <figcaption>Two-dimensional t-SNE maps of simulated reads from one genome (<i>Hydrogenobaculum</i>, 1.56 Mb),
+    coloured by where each read starts along the genome. Move the slider to change coverage. The colour scale is
+    cyclic because the chromosome is circular. A worm whose colour changes smoothly along its length is a stretch
+    of chromosome. At most 10,000 reads per map are drawn. Hover for a read's position.</figcaption>
+    <details class="r-table" id="worm-table"></details>
+  </figure>
+
+  <p>To put a number on it, we took each piece's ten nearest neighbours in the map and asked how many overlap it
+  in the genome by at least half the shorter piece. At 20× coverage 98% did; for ten random pieces of the same
+  genome it is 0.5% (<a data-fig="fig-coverage"></a>). For reads at 5× coverage it fell to 58%, and for windows at
+  2× to 16%. At low coverage the chain breaks wherever two neighbouring pieces happen not to overlap enough.</p>
+
+  <p>Are the worms one-to-one with stretches of chromosome, one worm per stretch and one stretch per worm? We cut
+  each map into worms by single-linkage clustering: two reads belong to the same cluster when a chain of reads
+  connects them with no step longer than 3 map units, and clusters of ten or more reads count as worms. Then we
+  walked along the genome and listed which worm each read belongs to (<a data-fig="fig-membership"></a>). If worms
+  and stretches match one to one, the plot is a staircase: each worm is a single step, and the genome passes
+  through each worm once.</p>
+  <p>That is what we see from 5× upward. Within a worm, 96% of reads at 5× and 99–99.8% at 10× and above lie on one
+  unbroken stretch of the genome. In the other direction, walking along the genome meets 0.96 to 1.08 separate
+  segments per worm from 5× to 30×, so a stretch almost never turns up in a second worm. About 100 worms of 30
+  reads, each covering about 15 kb of genome, at 10×, and about 60 worms of 100 to 250 reads, covering 25–30 kb,
+  at 20× to 50×. Below 5× most reads are in no worm at all. The cutoff matters at both ends (second panel). At 2
+  map units, the thick worms of deep maps break into parallel pieces of the same stretch, and segments per worm
+  fall to 0.5 at 50×. At 5 map units, the short worms of shallow maps merge, and it rises to 1.3–2.3 below 10×. From
+  15× to 50× a cutoff of 5 still gives 1.02–1.07.</p>
+
+  <figure id="fig-membership" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Coverage <input id="mem-cov" type="range" min="0" max="9" step="1" value="7" aria-valuetext="20×"> <output id="mem-covv">20×</output></label>
+    </div>
+    <div id="mem-chart"></div>
+    <div class="r-legend" id="mem-legend"></div>
+    <div id="mem-sum"></div>
+    <figcaption>Top: which worm each read belongs to, against where the read starts in the genome. Worms are
+    single-linkage clusters of at least ten reads in the two-dimensional map, joined at 3 map units, and are numbered
+    by where their main stretch starts. Reads in smaller clusters are grey, on the bottom row. A staircase means
+    worms and stretches of chromosome match one to one. At most 5,000 reads per map are drawn. Bottom: segments of
+    the genome per worm (1 is one to one) at three cutoffs; walking along the genome, runs of fewer than half the
+    coverage in reads are ignored as noise. <i>Hydrogenobaculum</i>, 5 kb reads, 5-mers.</figcaption>
+    <details class="r-table" id="mem-table"></details>
+  </figure>
+
+  <h2 id="depth">Reading coverage off a map</h2>
+  <p>If worms are what overlapping reads look like, the shape of a read's neighbourhood should tell us its coverage
+  before any map is drawn. A read whose neighbours are mostly reads that overlap it sits on a thin chain in k-mer
+  space; a read whose neighbours merely share its genome's composition sits in a cloud. The intrinsic dimension of
+  a neighbourhood measures that difference, and fastsne already estimates it for every read from the distances to
+  its 48 nearest neighbours (<code>--diag</code>).</p>
+  <p>It falls steadily with coverage (<a data-fig="fig-depth"></a>). With 5 kb reads the median is 14.5 at 1×, 6.9
+  at 10× and 3.0 at 50×, and it levels off near 3 above about 30×. Shorter reads give higher values at the same
+  depth. The number of reads overlapping a read depends only on coverage, but the 5-mer counts of a 2 kb read are
+  noisier, which blurs the chain, so the curve depends on read length as well as depth. Neighbour sharing, the other <code>--diag</code> statistic, is no use here: it dips and
+  rises again with coverage.</p>
+  <p>The test that matters for a metagenome is a mixture. We mixed reads of five genomes, each at its own coverage
+  (3, 7, 15, 30 and 50×), mapped them together and took the median intrinsic dimension of each genome's reads. The
+  five came out in the order of their depth and close to the single-genome curve: 15.9, 10.3, 6.1, 3.8 and 3.1.
+  The same reads with 5% substitutions stayed in order but moved far up, to 25.8 at 3× and 8.8 at 50×, because
+  errors push overlapping reads apart in k-mer space. Ranking the clusters of a real map by depth should therefore
+  work without calibration; reading an absolute depth off the curve needs simulations at the error rate and read
+  lengths of the data. The spread within a genome is wide, with quartiles that overlap neighbouring depths, so
+  this is a measure for clusters of reads, not for single reads.</p>
+
+  <figure id="fig-depth">
+    <div class="r-fig-ctl" role="group" aria-label="Choose a measure">
+      <label><input type="radio" name="depth-metric" value="idim" checked> intrinsic dimension</label>
+      <label><input type="radio" name="depth-metric" value="share"> neighbour sharing</label>
+      <label><input type="radio" name="depth-metric" value="nn_overlap"> map neighbours that overlap</label>
+    </div>
+    <div class="r-legend" id="depth-legend"></div>
+    <div id="depth-chart"></div>
+    <figcaption>How each map's reads relate to their neighbours, against coverage, for three median read lengths.
+    Intrinsic dimension is the maximum-likelihood estimate from the distances to a read's 48 nearest neighbours in
+    k-mer space; it falls as the neighbourhood becomes a chain. Neighbour sharing is the fraction of a read's 48
+    nearest neighbours that each of its eight closest neighbours also has, averaged over those eight. Both are
+    medians over reads, with bars from the lower to the upper quartile, and fastsne computes both
+    (<code>--diag</code>) before it draws the map. The third measure needs the true positions: how many of a read's
+    ten nearest points in the finished map overlap it in the genome. <i>Hydrogenobaculum</i>, 5-mers.</figcaption>
+    <details class="r-table" id="depth-table"></details>
+  </figure>
+
+  <h2 id="overlap">Overlap, not composition, draws them</h2>
+  <p>Neighbouring stretches of a genome also differ less in composition than distant ones: local GC and codon use
+  explain much of the spread of a genome's 10 kb windows around its signature (see our report on
+  <a href="/reports/kmer-map-limits/">the limits of k-mer maps</a>). So a map might put nearby pieces together even
+  when they do not overlap. It hardly does. With 5 kb windows placed end to end, 3% of map neighbours were within
+  10 kb of each other in the genome, against 1.5% by chance. With the same windows at 10× coverage, 97% were. The
+  worms come from shared sequence. Composition is too noisy at this scale to order a genome.</p>
+
+  <figure id="fig-coverage">
+    <div class="r-fig-ctl" role="group" aria-label="Choose a measure">
+      <label><input type="radio" name="cov-metric" value="nn_overlap" checked> neighbours that overlap</label>
+      <label><input type="radio" name="cov-metric" value="nn_near"> neighbours within 10 kb</label>
+    </div>
+    <div class="r-legend" id="cov-legend"></div>
+    <div id="cov-chart"></div>
+    <figcaption>How many of each piece's ten nearest map neighbours are its true neighbours in the genome, against
+    coverage, for maps in one dimension (line), on a circle, and in two dimensions (plane). Solid lines are 5 kb
+    windows at even spacing, dashed lines simulated reads. Grey: ten random pieces from the same genome. "Within
+    10 kb" counts a neighbour that starts within twice the longer piece's length, which needs no overlap.
+    <i>Hydrogenobaculum</i>, 5-mers.</figcaption>
+    <details class="r-table" id="cov-table"></details>
+  </figure>
+
+  <h2 id="assembler">A one-dimensional t-SNE as an assembler</h2>
+  <p>If the worms are chromosomes, a t-SNE confined to a line should lay the pieces out in genome order. We added
+  a one-dimensional mode to fastsne and cut five finished genomes into windows of 1, 2, 5, 10 and 20 kb, each
+  window starting a tenth of its length after the previous one, so every base is covered ten times. Sorting the
+  windows by their position on the line gives an order; a dot plot of that order against the true position shows
+  how close it comes to an assembly (<a data-fig="fig-dots"></a>). A perfect assembly would be one diagonal.</p>
+  <p>What comes out is a set of short diagonals in random order and orientation. Each diagonal is a stretch of
+  genome laid out correctly, like a contig; the line breaks between them. We counted two windows that are next to
+  each other on the line as joined when they overlap by at least half a window, and call each run of joined
+  windows a contig. Contigs grow with window length and are longer with 5-mers than with 4-mers
+  (<a data-fig="fig-length"></a>). With 20 kb windows and 5-mers the NG50, the length of the contig that takes the
+  assembly past half the genome, was 70–112 kb, and the longest contig was 5–15% of its genome. With 1 kb windows
+  the NG50 was under 3 kb.</p>
+
+  <figure id="fig-dots" class="l-wide">
+    <div class="r-fig-ctl">
+      <label>Genomes <select id="dot-set"></select></label>
+      <label>Piece length <select id="dot-len"></select></label>
+      <label>k-mer <select id="dot-k"><option value="5">5-mers</option><option value="4">4-mers</option></select></label>
+      <label>Map <select id="dot-mode"><option value="line">line</option><option value="circle">circle</option></select></label>
+    </div>
+    <div class="r-legend" id="dot-legend"></div>
+    <div id="dot-chart"></div>
+    <figcaption>Dot plots of t-SNE order against true position. Line maps: each point is a piece; across, where it
+    starts in the genome (genomes of a mixture placed side by side); up, its rank along the one-dimensional map. Short
+    diagonals are stretches put in the right order. Circle maps: each piece is a bar standing on the t-SNE circle at
+    its angle, and the bar's height is where the piece starts in the genome (for a mixture, how far along its own
+    genome, in percent). A perfect assembly would be one spiral per genome; stretches put in the right order are
+    short ramps, rising or falling. Where the pieces fill only part of the circle, the map's ends had not met. Up to 3,000 pieces per map are drawn. Windows overlap ten times;
+    "reads" are simulated reads with a median length of 5 kb at the coverage shown.</figcaption>
+    <details class="r-table" id="dot-table"></details>
+  </figure>
+
+  <figure id="fig-length">
+    <div class="r-fig-ctl">
+      <label>k-mer <select id="len-k"><option value="5">5-mers</option><option value="4">4-mers</option></select></label>
+      <label>Map <select id="len-mode"><option value="line">line</option><option value="circle">circle</option></select></label>
+    </div>
+    <div class="r-legend" id="len-legend"></div>
+    <div id="len-chart"></div>
+    <figcaption>NG50 of the stretches a one-dimensional t-SNE puts in order, against window length, for five
+    genomes alone and the same five mixed in one map. Default fastsne settings (1,750 iterations). Hover for
+    values.</figcaption>
+    <details class="r-table" id="len-table"></details>
+  </figure>
+
+  <p>Simulated reads behave like windows. At 20× coverage with a median read length of 5 kb, the NG50 was
+  about 32–37 kb, and 50× brought it only to 39–40 kb. Coverage beyond about 20× adds reads to each stretch but
+  does not make the stretches longer. Substitution errors at 5%, more than current nanopore reads carry, cost
+  little: NG50 36 kb with 5-mers, against 40 kb for the same reads without errors. Reads of the five genomes mixed
+  at 50× each gave an NG50 of 25 kb.</p>
+
+  <h2 id="what-matters">What changes the result</h2>
+  <p>t-SNE is stochastic, so we repeated the runs with different random seeds and with random rather than
+  principal-component starting layouts, then varied one setting at a time (<a data-fig="fig-variation"></a>). For
+  <i>Hydrogenobaculum</i> with 2 kb windows, eight replicates gave NG50 between 6.2 and 7.2 kb and joined 79–82% of
+  neighbouring windows. With 10 kb windows the NG50 varied more, 52–79 kb, because a handful of contigs decide it,
+  while the share of joined windows stayed at 96–98%.</p>
+  <p>The number of iterations mattered more than anything else we tried. A line cannot untangle the way a plane
+  can, because points cannot pass each other; a misplaced stretch has to push its way through. With 2 kb windows
+  the share of joined neighbours rose from 42% after 500 iterations to 92% after 10,000. Exaggerating the
+  attraction after the early phase, which tightens clusters in two dimensions, tore the line apart: at an
+  exaggeration of 4 only 4% of neighbouring 2 kb windows were joined.</p>
+
+  <figure id="fig-variation" class="l-wide">
+    <div class="r-legend" id="var-legend"></div>
+    <div id="var-chart"></div>
+    <figcaption>Share of neighbouring pieces on the line that are joined (overlap by at least half a piece), for
+    one change at a time from the default settings (top row). Seeds change the random layout or the nearest-neighbour
+    index; "iterations" counts all iterations including the 250 early ones. Hover for NG50 and contig counts.
+    </figcaption>
+    <details class="r-table" id="var-table"></details>
+  </figure>
+
+  <h2 id="mixtures">Several genomes in one map</h2>
+  <p>In a metagenome the reads of many genomes share one map. We mixed the windows of the five genomes, of three
+  related Chlorobiaceae, and of 20 genomes with 73 Mb between them. The genomes stayed apart: with 10 kb windows,
+  99.97% of the windows next to each other on the line came from the same genome in the five-genome mix, 99.7% in
+  the 20-genome mix, and 99.7% for the Chlorobiaceae with 5-mers. In <a data-fig="fig-dots"></a> each genome is a block on the
+  diagonal.</p>
+  <p>Inside each block the order was worse than for the same genome alone. With 10 kb windows the five-genome
+  mix reached an NG50 of 16 kb, against 46–55 kb for its members alone, and the 20-genome mix 12 kb. This is the
+  slow untangling again: a longer line needs more iterations. With 30,000 iterations the five-genome mix reached
+  an NG50 of 41 kb and joined 92% of neighbouring windows, close to the single genomes at the default 1,750.</p>
+
+  <h2 id="circle">Closing the circle</h2>
+  <p>Most bacterial chromosomes are circular, and a line has two ends that a genome does not. We also embedded
+  the pieces on a circle, with the t-SNE kernel acting on the straight-line distance between points on it, so
+  that the map can close the way the chromosome does. The circle starts, like the line, with all pieces in a small
+  arc, which grows as the map spreads out. With a circumference of one unit per five pieces and 1,750 iterations,
+  the arc went all the way round only for maps of fewer than about 2,000 overlapping pieces. A 1.56 Mb genome in 20 kb or
+  10 kb windows filled 356–358° of the circle, in 5 kb windows 224°, and in 2 kb windows 90°. The five-genome mix
+  filled 6–112° (<a data-fig="fig-dots"></a>, Map: circle). For most maps, then, the circle behaved as a curved
+  line and its ends never met.</p>
+  <p>On the six maps where it did wrap round (20 kb windows of all but <i>Stenotrophomonas</i>, and 10 kb windows of
+  the two smallest genomes), NG50 on the circle was 92–134 kb against 70–112 kb on the line. Map by map that is
+  between 6% worse and 19% better, and it never closed a genome. The breaks come from the neighbour graph and the
+  optimisation, not from the ends of the line. A smaller circle or more iterations would let larger maps wrap
+  round; we did not test either.</p>
+
+  <h2 id="discussion">Discussion</h2>
+  <p>The worms in our maps are what we suspected. Where coverage is high, a t-SNE map of read composition
+  follows the chromosome: each read's neighbours in the map are the reads it overlaps, and each worm is a
+  stretch of genome tens of kilobases long, laid out in order. Where coverage is low the same genome is a
+  blob of short dashes, and without overlap there is no order at all. So a worm marks a genome sequenced deeply
+  enough to assemble, and its length in the map reflects how much of the chromosome the overlaps link.</p>
+  <p>Can you assemble a genome with t-SNE? Not usefully. A one-dimensional map put windows in order over stretches
+  of tens of kilobases, and at best a contig spanned 15% of a 1.4 Mb genome. An assembler that uses the overlaps
+  directly closes such genomes. What t-SNE adds is the view: it shows at a glance which genomes in a sample have
+  the depth for assembly, and which reads belong together, without aligning anything.</p>
+  <p>These are simulations. The reads had no chimeras, no strain mixtures and even coverage, and the genomes were
+  closed. Real high-coverage genomes in a sample may contain several strains, whose reads overlap each other too,
+  and repeats longer than a read, both of which branch the chain. We have not yet checked worms in real maps
+  against a reference, by mapping their reads to an assembled genome from the same sample. That is the next
+  test, and it is cheap.</p>
+
+  <h2 id="methods">Methods</h2>
+  <p><b>Genomes.</b> Twenty representative genomes from GTDB release 232 <cite data-ref="parks2022"></cite> with
+  NCBI assembly level "Complete Genome", one contig, CheckM2 completeness above 99% and contamination below 1%,
+  taken from the start of the genome archive. Five spanning 35–66% GC and 1.4–4.6 Mb were used alone: GCF_000020785.1
+  (<i>Hydrogenobaculum</i>), GCF_000020945.1 (<i>Coprothermobacter proteolyticus</i>), GCF_000246985.2
+  (<i>Thermococcus litoralis</i>), GCF_000020225.1 (<i>Akkermansia muciniphila</i>) and GCF_000020665.1
+  (<i>Stenotrophomonas</i>). The Chlorobiaceae mix was GCF_000020645.1, GCF_000020465.1 and GCF_000020505.1. The
+  full list is in <a href="data/genomes.csv">data/genomes.csv</a>.</p>
+  <p><b>Pieces.</b> <code>tools/shred_tnf.py</code> in fastsne cut each sequence, taken as circular, into windows of
+  length L starting every L/10 bp (or every 5, 2.5, 1 or 0.25 kb for the coverage series), or simulated reads at a
+  given coverage with log-normal lengths (median 5 kb, log-sd 0.5) and uniform random starts, and wrote canonical
+  4-mer (136) or 5-mer (512) counts per piece.</p>
+  <p><b>Maps.</b> fastsne_cpu with its defaults: square-root transform of k-mer frequencies, PCA to 128
+  dimensions, 48 nearest neighbours, perplexity 16, 250 iterations at early exaggeration 12 and 1,750 in all,
+  learning rate N/12, starting layout from the first principal components. The one-dimensional mode
+  (<code>--dims 1</code>) computes repulsion by a 1D FFT on a grid of spacing 0.05, with a measured error of the
+  repulsive force of 0.5%. The circle (<code>--circle auto</code>) has a circumference of N/5 and an exact periodic
+  1D FFT over the angle; it starts all points in a small arc, as the line does. Two-dimensional maps used the
+  default planar mode.</p>
+  <p><b>Worms.</b> Single-linkage clusters of each two-dimensional read map: reads closer than a cutoff in map units
+  (2, 3 or 5; fastsne's maps of these reads are 70 to 280 units across, with a median nearest-neighbour distance
+  of 0.2 to 1) joined into connected components; components of ten or more reads are worms. A worm's main stretch
+  is its largest run of reads whose intervals touch on the circular genome. Genome segments were counted by sorting
+  reads by start, labelling each with its worm, dropping runs of one label shorter than half the coverage in reads
+  (at least 3), merging neighbouring runs of the same worm, and counting the runs left. Scripts
+  <code>slink.py</code>, <code>slink_stats.py</code> and <code>make_worm_clusters.py</code>.</p>
+  <p><b>Scoring.</b> Pieces were sorted by map position. Two neighbouring pieces were joined when they came from the
+  same sequence and overlapped by at least half the shorter piece; runs of joined pieces are contigs, whose length
+  is the length of the union of their pieces on the genome. NG50 is the length of the contig that brings the sum
+  of contig lengths past half the total genome length. Map neighbours were the ten nearest points in the map
+  (angular distance on the circle).</p>
+  <p><b>Software.</b> fastsne at commit <a href="https://github.com/rec3141/fastsne/tree/2e6eefa"><code>2e6eefa</code></a> (CPU build, GCC 13.3, FFTW 3.3.11), Python 3.12
+  with NumPy 2.4 and SciPy 1.17. The experiment scripts and all results are in the report's repository.</p>
+</article>
+
+
+<div class="r-appendix">
+  <div id="r-footnotes"></div>
+  <div id="r-references"></div>
+<!-- r:cite -->
+<h3>Citation</h3><p>R. Eric Collins (2026). Can you assemble a genome with t-SNE?. <em>Cryomics Lab Reports</em>. <a href="https://cryomics.org/reports/tsne-genome-assembly/">https://cryomics.org/reports/tsne-genome-assembly/</a></p><pre>@article{collins2026tsne,
+  author = {R. Eric Collins},
+  title = {Can you assemble a genome with t-SNE?},
+  journal = {Cryomics Lab Reports},
+  year = {2026},
+  url = {https://cryomics.org/reports/tsne-genome-assembly/}
+}</pre>
+<p>Reports are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code under the licence of its repository.</p>
+<!-- /r:cite -->
+</div>
+</main>
+
+
+<script type="application/json" id="r-refs">
+{
+  "vandermaaten2008": {
+    "authors": ["van der Maaten L", "Hinton G"],
+    "title": "Visualizing data using t-SNE",
+    "venue": "Journal of Machine Learning Research",
+    "year": 2008,
+    "url": "https://jmlr.org/papers/v9/vandermaaten08a.html"
+  },
+  "linderman2019": {
+    "authors": ["Linderman GC", "Rachh M", "Hoskins JG", "Steinerberger S", "Kluger Y"],
+    "title": "Fast interpolation-based t-SNE for improved visualization of single-cell RNA-seq data",
+    "venue": "Nature Methods",
+    "year": 2019,
+    "doi": "10.1038/s41592-018-0308-4"
+  },
+  "parks2022": {
+    "authors": ["Parks DH", "Chuvochina M", "Rinke C", "Mussig AJ", "Chaumeil PA", "Hugenholtz P"],
+    "title": "GTDB: an ongoing census of bacterial and archaeal diversity through a phylogenetically consistent, rank normalized and complete genome-based taxonomy",
+    "venue": "Nucleic Acids Research",
+    "year": 2022,
+    "doi": "10.1093/nar/gkab776"
+  }
+}
+</script>
+<!-- r:foot -->
+<footer><div class="foot-in">
+  <div>© 2026 R. Eric Collins · Winnipeg, Manitoba</div>
+  <div>
+    <a href="https://scholar.google.com/citations?user=St9qTsMAAAAJ&hl=en">Scholar</a> ·
+    <a href="https://github.com/rec3141">GitHub</a> ·
+    <a href="https://orcid.org/0000-0002-5858-2395">ORCID</a> ·
+    <a href="https://bsky.app/profile/eric.cryomics.org">Bluesky</a> ·
+    <a href="https://bsky.app/profile/lab.cryomics.org">Lab Bluesky</a> ·
+    <a href="https://x.com/rec3141">X</a> ·
+    <a href="/photos/">Photos</a>
+    &nbsp; <button class="themed" onclick="tt()">theme</button>
+  </div>
+</div></footer>
+<script>
+function tt(){var r=document.documentElement,c=r.getAttribute('data-theme');
+var n=c==='dark'?'light':(c==='light'?'dark':(matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
+r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
+(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<script src="/assets/js/report.js?v=20261210c"></script>
+<!-- /r:foot -->
+<script>
+/* Figures. Plain SVG and canvas, no library; colours are read from the theme tokens at draw time. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const css = n => Report.css(n);
+  const fmt = (v, d = 0) => v.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = v => fmt(100 * v, 0) + "%";
+  const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const logs = (d0, d1, r0, r1) => v => r0 + (Math.log(v) - Math.log(d0)) / (Math.log(d1) - Math.log(d0)) * (r1 - r0);
+  const minus = s => String(s).replace(/^-/, "−");
+  function rgb(c) {
+    c = c.trim();
+    if (c[0] === "#") { const h = c.length === 4 ? c.slice(1).split("").map(x => x + x).join("") : c.slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+    const m = c.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128];
+  }
+  // cyclic ramp through chart tokens, for position around a circular chromosome
+  function cyclic() {
+    const stops = ["--c1", "--c7", "--c5", "--c8", "--c2", "--c4", "--c3"].map(n => rgb(css(n)));
+    return t => {
+      const u = ((t % 1) + 1) % 1 * stops.length, i = Math.floor(u), f = u - i, a = stops[i], b = stops[(i + 1) % stops.length];
+      return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * f)).join(",")})`;
+    };
+  }
+  // axes for an SVG chart: ticks [{v, label}], scales sx, sy, titles
+  function axes(W, H, m, sx, sy, xt, yt, xtitle, ytitle) {
+    let s = '<g class="grid">' + yt.map(t => `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(t.v)}" y2="${sy(t.v)}" stroke="${css("--grid")}"/>` +
+      `<text x="${m.l - 8}" y="${sy(t.v) + 4}" text-anchor="end">${t.label}</text>`).join("") + "</g>";
+    s += '<g class="axis">' + xt.map(t => `<text x="${sx(t.v)}" y="${H - m.b + 18}" text-anchor="middle">${t.label}</text>`).join("") +
+      `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css("--axis")}"/>` +
+      `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(xtitle)}</text>` +
+      `<text transform="translate(14,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${esc(ytitle)}</text></g>`;
+    return s;
+  }
+  function legend(el, items) {
+    el.innerHTML = items.map(it => `<span><i style="background:${it.c};${it.dash ? "background:repeating-linear-gradient(90deg," + it.c + " 0 5px,transparent 5px 8px)" : ""}"></i>${esc(it.name)}</span>`).join("");
+  }
+  // canvas sized for the device; returns the 2D context in CSS pixels
+  function canvasIn(el, W, H, label) {
+    el.innerHTML = "";
+    const c = document.createElement("canvas"), r = window.devicePixelRatio || 1;
+    c.width = W * r; c.height = H * r; c.style.width = W + "px"; c.style.height = H + "px";
+    c.setAttribute("role", "img"); c.setAttribute("aria-label", label);
+    el.appendChild(c);
+    const g = c.getContext("2d"); g.scale(r, r);
+    g.font = "12px system-ui, -apple-system, Segoe UI, sans-serif";
+    return { c, g };
+  }
+  function canvasAxes(g, W, H, m, sx, sy, xt, yt, xtitle, ytitle) {
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--muted");
+    g.textAlign = "right"; g.textBaseline = "middle";
+    for (const t of yt) { g.beginPath(); g.moveTo(m.l, sy(t.v) + .5); g.lineTo(W - m.r, sy(t.v) + .5); g.stroke(); g.fillText(t.label, m.l - 8, sy(t.v)); }
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (const t of xt) g.fillText(t.label, sx(t.v), H - m.b + 8);
+    g.strokeStyle = css("--axis"); g.beginPath(); g.moveTo(m.l, H - m.b + .5); g.lineTo(W - m.r, H - m.b + .5); g.stroke();
+    g.fillStyle = css("--ink-soft"); g.textBaseline = "alphabetic";
+    g.fillText(xtitle, (m.l + W - m.r) / 2, H - 6);
+    g.save(); g.translate(14, (m.t + H - m.b) / 2); g.rotate(-Math.PI / 2); g.fillText(ytitle, 0, 0); g.restore();
+  }
+  const width = el => Math.max(300, Math.min(el.clientWidth || 700, 1100));
+
+  // ---------------------------------------------------------------- Figure: worms (coverage slider) and depth
+  const depthP = fetch("data/depth.json").then(r => r.json());
+  const DEPTHS = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50];
+  (async function () {
+    const el = $("worm-chart"), tip = Report.tip(el), D = await depthP, GL = D.genome_kb;
+    const slider = $("worm-cov");
+    let pts = [];
+    const cur = () => {
+      const c = DEPTHS[+slider.value], l = +document.querySelector('input[name="worm-len"]:checked').value;
+      return D.maps.find(m => m.cov === c && m.len === l);
+    };
+    function draw() {
+      const M = cur(), W = width(el), H = Math.min(W, 560), m = 10;
+      $("worm-covv").textContent = DEPTHS[+slider.value] + "×";
+      slider.setAttribute("aria-valuetext", DEPTHS[+slider.value] + "×");
+      if (!M) { el.innerHTML = "<p>No map for this combination.</p>"; return; }
+      const x0 = Math.min(...M.x), x1 = Math.max(...M.x), y0 = Math.min(...M.y), y1 = Math.max(...M.y);
+      const s = Math.min((W - 2 * m) / (x1 - x0 || 1), (H - 2 * m) / (y1 - y0 || 1));
+      const ox = (W - s * (x1 - x0)) / 2, oy = (H - s * (y1 - y0)) / 2;
+      const { g } = canvasIn(el, W, H, `Two-dimensional t-SNE map of reads at ${M.cov}× coverage, median length ${M.len / 1000} kb, coloured by position along the genome`);
+      const col = cyclic(), r = M.x.length > 5000 ? 1.6 : M.x.length > 1000 ? 2.2 : 3;
+      pts = M.x.map((x, i) => ({ X: ox + (x - x0) * s, Y: H - (oy + (M.y[i] - y0) * s), pos: M.pos[i] }));
+      for (const q of pts) { g.fillStyle = col(q.pos / GL); g.beginPath(); g.arc(q.X, q.Y, r, 0, 2 * Math.PI); g.fill(); }
+      const lg = $("worm-legend");
+      lg.innerHTML = "<span>position along the genome (Mb):</span>";
+      const bw = 200, bc = document.createElement("canvas"), dpr = window.devicePixelRatio || 1;
+      bc.width = bw * dpr; bc.height = 14 * dpr; bc.style.width = bw + "px"; bc.style.height = "14px"; bc.style.verticalAlign = "middle";
+      bc.setAttribute("role", "img"); bc.setAttribute("aria-label", "cyclic colour scale from 0 to 1.56 Mb");
+      const bg = bc.getContext("2d"); bg.scale(dpr, dpr);
+      for (let i = 0; i < bw; i++) { bg.fillStyle = col(i / bw); bg.fillRect(i, 0, 1, 14); }
+      lg.append(" 0 ", bc, " 1.56 (= 0)");
+      const st = document.createElement("span");
+      st.textContent = `${fmt(M.n)} reads; ${M.nn_overlap == null ? "" : pct(M.nn_overlap) + " of map neighbours overlap; "}intrinsic dimension ${fmt(M.idim_q[1], 1)}`;
+      lg.append(st);
+    }
+    el.addEventListener("mousemove", ev => {
+      const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+      let best = null, bd = 64;
+      for (const q of pts) { const d = (q.X - x) ** 2 + (q.Y - y) ** 2; if (d < bd) { bd = d; best = q; } }
+      if (best) tip.show(`starts at ${fmt(best.pos)} kb`, x, y); else tip.hide();
+    });
+    el.addEventListener("mouseleave", () => tip.hide());
+    slider.addEventListener("input", draw);
+    document.querySelectorAll('input[name="worm-len"]').forEach(i => i.addEventListener("change", draw));
+    Report.table($("worm-table"), [{ key: "cov", label: "coverage (×)" }, { key: "len", label: "median read length (kb)", fmt: v => v / 1000 },
+      { key: "n", label: "reads", fmt: v => fmt(v) }, { key: "nn_overlap", label: "map neighbours that overlap (%)", fmt: v => v == null ? "" : fmt(100 * v, 1) },
+      { key: "share", label: "median neighbour sharing", fmt: v => fmt(v, 3) }], D.maps.map(m => Object.assign({ share: m.share_q[1] }, m)));
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  })();
+
+  (async function () {
+    const el = $("depth-chart"), tip = Report.tip(el), D = await depthP;
+    const GN = { "GCF_000020665.1": "Stenotrophomonas", "GCF_000246985.2": "Thermococcus", "GCF_000020785.1": "Hydrogenobaculum",
+      "GCF_000020225.1": "Akkermansia", "GCF_000020945.1": "Coprothermobacter" };
+    const LENS = [[2000, "2 kb reads"], [5000, "5 kb reads"], [10000, "10 kb reads"]];
+    let metric = "idim";
+    const YT = { idim: "intrinsic dimension (median)", share: "neighbour sharing (median)", nn_overlap: "map neighbours that overlap" };
+    function draw() {
+      const W = width(el), H = 340, m = { l: 56, r: 16, t: 12, b: 46 };
+      const sx = logs(0.8, 60, m.l, W - m.r), sy = lin(0, metric === "idim" ? 30 : 1, H - m.b, m.t);
+      const xt = DEPTHS.filter(v => [1, 2, 5, 10, 20, 50].includes(v)).map(v => ({ v, label: v + "×" }));
+      const yt = metric === "idim" ? [0, 10, 20, 30].map(v => ({ v, label: v })) : metric === "share" ? [0, .25, .5, .75, 1].map(v => ({ v, label: fmt(v, 2) }))
+        : [0, .25, .5, .75, 1].map(v => ({ v, label: pct(v) }));
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Neighbour statistics of each map against coverage">` +
+        axes(W, H, m, sx, sy, xt, yt, "coverage (log scale)", YT[metric]);
+      const marks = [];
+      LENS.forEach(([l, name], slot) => {
+        const P = D.maps.filter(q => q.len === l).sort((a, b) => a.cov - b.cov), c = Report.color(slot);
+        const qs = q => metric === "idim" ? q.idim_q : metric === "share" ? q.share_q : null;
+        const val = q => qs(q) ? qs(q)[1] : q.nn_overlap;
+        s += `<path d="${P.map((q, i) => (i ? "L" : "M") + sx(q.cov) + "," + sy(val(q))).join("")}" fill="none" stroke="${c}" stroke-width="2"/>`;
+        for (const q of P) {
+          if (qs(q)) s += `<line x1="${sx(q.cov)}" x2="${sx(q.cov)}" y1="${sy(qs(q)[0])}" y2="${sy(qs(q)[2])}" stroke="${c}" stroke-width="2" opacity=".5"/>`;
+          s += `<circle cx="${sx(q.cov)}" cy="${sy(val(q))}" r="4" fill="${c}"/>`;
+          marks.push({ x: sx(q.cov), y: sy(val(q)), q, name });
+        }
+      });
+      if (metric !== "nn_overlap") {
+        const top = metric === "idim" ? 30 : 1, k = metric === "idim" ? "idim_q" : "share_q";
+        [[0, "five genomes mixed, each at its own depth", 3], [0.05, "the same mix, 5% substitutions", 4]].forEach(([e, name, slot]) => {
+          const P = D.mix.filter(q => q.error === e).sort((a, b) => a.cov - b.cov), c = Report.color(slot);
+          s += `<path d="${P.map((q, i) => (i ? "L" : "M") + sx(q.cov) + "," + sy(Math.min(q[k][1], top))).join("")}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/>`;
+          for (const q of P) {
+            const x = sx(q.cov) + (slot - 3.5) * 8, y = sy(Math.min(q[k][1], top));
+            s += `<line x1="${x}" x2="${x}" y1="${sy(Math.min(q[k][0], top))}" y2="${sy(Math.min(q[k][2], top))}" stroke="${c}" stroke-width="2" opacity=".5"/>`;
+            s += `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" fill="${c}"/>`;
+            marks.push({ x, y, q: Object.assign({ nn_overlap: null }, q), name: `${name}: <i>${GN[q.genome]}</i>` });
+          }
+        });
+      }
+      el.innerHTML = s + "</svg>";
+      const svg = el.querySelector("svg");
+      svg.addEventListener("mousemove", ev => {
+        const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+        let best = null, bd = 400;
+        for (const k of marks) { const d = (k.x - x) ** 2 + (k.y - y) ** 2; if (d < bd) { bd = d; best = k; } }
+        if (best) tip.show(`<b>${best.name}, ${best.q.cov}×</b><br>intrinsic dimension ${fmt(best.q.idim_q[1], 1)} (quartiles ${fmt(best.q.idim_q[0], 1)}–${fmt(best.q.idim_q[2], 1)})<br>neighbour sharing ${fmt(best.q.share_q[1], 2)} (quartiles ${fmt(best.q.share_q[0], 2)}–${fmt(best.q.share_q[2], 2)})<br>map neighbours that overlap: ${best.q.nn_overlap == null ? "–" : pct(best.q.nn_overlap)}`, best.x, best.y);
+        else tip.hide();
+      });
+      svg.addEventListener("mouseleave", () => tip.hide());
+      legend($("depth-legend"), LENS.map(([l, n], slot) => ({ name: "one genome, " + n, c: Report.color(slot) })).concat(metric === "nn_overlap" ? [] :
+        [{ name: "five genomes mixed, each at its own depth (5 kb)", c: Report.color(3), dash: true }, { name: "the same mix, 5% substitutions", c: Report.color(4), dash: true }]));
+    }
+    Report.table($("depth-table"), [{ key: "cov", label: "coverage (×)" }, { key: "len", label: "median read length (kb)", fmt: v => v / 1000 },
+      { key: "i2", label: "intrinsic dimension, median", fmt: v => fmt(v, 2) }, { key: "i1", label: "lower quartile", fmt: v => fmt(v, 2) },
+      { key: "i3", label: "upper quartile", fmt: v => fmt(v, 2) }, { key: "q2", label: "neighbour sharing, median", fmt: v => fmt(v, 3) }, { key: "nn_overlap", label: "map neighbours that overlap (%)", fmt: v => v == null ? "" : fmt(100 * v, 1) }],
+      D.maps.map(m => ({ cov: m.cov, len: m.len, i1: m.idim_q[0], i2: m.idim_q[1], i3: m.idim_q[2], q2: m.share_q[1], nn_overlap: m.nn_overlap })));
+    document.querySelectorAll('input[name="depth-metric"]').forEach(i => i.addEventListener("change", () => { metric = i.value; draw(); }));
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  })();
+
+  // ---------------------------------------------------------------- Figure: worm membership along the genome
+  (async function () {
+    const el = $("mem-chart"), tip = Report.tip(el), D = await fetch("data/worm_clusters.json").then(r => r.json());
+    const sumEl = $("mem-sum"), stip = Report.tip(sumEl), slider = $("mem-cov");
+    let pts = [];
+    const cur = () => D.maps.find(m => m.cov === DEPTHS[+slider.value]);
+    function draw() {
+      const M = cur(), W = width(el), H = 380, m = { l: 56, r: 16, t: 12, b: 46 }, c = DEPTHS[+slider.value];
+      $("mem-covv").textContent = c + "×"; slider.setAttribute("aria-valuetext", c + "×");
+      const nw = Math.max(M.worms, 1), GLk = 1559.514;
+      const sx = lin(0, GLk, m.l, W - m.r), sy = lin(-1.5, nw - 0.5, H - m.b, m.t);
+      const { g } = canvasIn(el, W, H, `Worm membership of each read against its start in the genome, ${c}× coverage`);
+      const step = nw > 80 ? 20 : nw > 40 ? 10 : nw > 10 ? 5 : 1, yt = [];
+      yt.push({ v: 0, label: "1" }); for (let w = step; w <= nw; w += step) yt.push({ v: w - 1, label: String(w) });
+      yt.unshift({ v: -1, label: "none" });
+      canvasAxes(g, W, H, m, sx, sy, [0, 0.5, 1, 1.5].map(v => ({ v: v * 1000, label: fmt(v, v % 1 ? 1 : 0) })), yt, "read start in the genome (Mb)", "worm");
+      const cw = css("--c1"), cg = css("--axis"), r = M.pos.length > 3000 ? 1.5 : 2.2;
+      pts = M.pos.map((p, i) => ({ X: sx(p), Y: sy(M.worm[i]), p, w: M.worm[i] }));
+      for (const q of pts) { g.fillStyle = q.w < 0 ? cg : cw; g.beginPath(); g.arc(q.X, q.Y, r, 0, 2 * Math.PI); g.fill(); }
+      const S = M.summary["3"];
+      $("mem-legend").innerHTML = `<span>${fmt(M.n)} reads; ${S.worms} worms; ${pct(S.in_worms)} of reads in a worm; ` +
+        `${S.worms ? fmt(S.segments / S.worms, 2) : "–"} genome segments per worm; ${pct(S.one_stretch)} of a worm's reads on its main stretch</span>`;
+    }
+    el.addEventListener("mousemove", ev => {
+      const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+      let best = null, bd = 64;
+      for (const q of pts) { const d = (q.X - x) ** 2 + (q.Y - y) ** 2; if (d < bd) { bd = d; best = q; } }
+      if (best) tip.show(`starts at ${fmt(best.p)} kb<br>${best.w < 0 ? "in no worm" : "worm " + (best.w + 1)}`, x, y); else tip.hide();
+    });
+    el.addEventListener("mouseleave", () => tip.hide());
+    function drawSum() {
+      const W = width(sumEl), H = 260, m = { l: 56, r: 16, t: 12, b: 46 };
+      const sx = logs(0.8, 60, m.l, W - m.r), sy = lin(0, 2.5, H - m.b, m.t);
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Genome segments per worm against coverage at three cutoffs">` +
+        axes(W, H, m, sx, sy, [1, 2, 5, 10, 20, 50].map(v => ({ v, label: v + "×" })), [0, 0.5, 1, 1.5, 2, 2.5].map(v => ({ v, label: fmt(v, 1) })),
+          "coverage (log scale)", "genome segments per worm");
+      s += `<line x1="${m.l}" x2="${W - m.r}" y1="${sy(1)}" y2="${sy(1)}" stroke="${css("--axis")}" stroke-dasharray="4 4"/>`;
+      const marks = [];
+      D.cuts.forEach((cut, slot) => {
+        const P = D.maps.filter(q => q.summary[cut].worms >= 5), col = Report.color(slot);
+        s += `<path d="${P.map((q, i) => (i ? "L" : "M") + sx(q.cov) + "," + sy(Math.min(2.5, q.summary[cut].segments / q.summary[cut].worms))).join("")}" fill="none" stroke="${col}" stroke-width="2"/>`;
+        for (const q of P) {
+          const S = q.summary[cut], v = S.segments / S.worms, y = sy(Math.min(2.5, v));
+          s += `<circle cx="${sx(q.cov)}" cy="${y}" r="4" fill="${col}"/>`;
+          marks.push({ x: sx(q.cov), y, html: `<b>cutoff ${cut}, ${q.cov}×</b><br>${S.worms} worms, ${S.segments} genome segments (${fmt(v, 2)} per worm)<br>${pct(S.one_stretch)} of a worm's reads on its main stretch<br>${pct(S.in_worms)} of reads in a worm` });
+        }
+      });
+      sumEl.innerHTML = s + "</svg>";
+      const svg = sumEl.querySelector("svg");
+      svg.addEventListener("mousemove", ev => {
+        const b = sumEl.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+        let best = null, bd = 400;
+        for (const k of marks) { const d = (k.x - x) ** 2 + (k.y - y) ** 2; if (d < bd) { bd = d; best = k; } }
+        if (best) stip.show(best.html, best.x, best.y); else stip.hide();
+      });
+      svg.addEventListener("mouseleave", () => stip.hide());
+      const lg = document.createElement("div"); lg.className = "r-legend"; sumEl.prepend(lg);
+      legend(lg, D.cuts.map((cut, slot) => ({ name: `cutoff ${cut} map units`, c: Report.color(slot) })));
+    }
+    const rows = [];
+    for (const q of D.maps) for (const cut of D.cuts) { const S = q.summary[cut]; rows.push({ cov: q.cov, cut, worms: S.worms, segments: S.segments, one: S.one_stretch, inw: S.in_worms, rpw: S.reads_per_worm }); }
+    Report.table($("mem-table"), [{ key: "cov", label: "coverage (×)" }, { key: "cut", label: "cutoff (map units)" }, { key: "worms", label: "worms" },
+      { key: "segments", label: "genome segments" }, { key: "one", label: "reads on the worm's main stretch (%)", fmt: v => fmt(100 * v, 1) },
+      { key: "inw", label: "reads in a worm (%)", fmt: v => fmt(100 * v, 1) }, { key: "rpw", label: "reads per worm", fmt: v => fmt(v, 1) }], rows);
+    slider.addEventListener("input", draw);
+    const all = () => { draw(); drawSum(); };
+    Report.onTheme(all); addEventListener("resize", all); all();
+  })();
+
+  // ---------------------------------------------------------------- Figure: coverage
+  (async function () {
+    const el = $("cov-chart"), tip = Report.tip(el);
+    const rows = (await Report.csv("data/coverage.csv")).filter(r => r.map !== "plane with dedup");
+    const MAPS = [{ k: "line", slot: 0 }, { k: "circle", slot: 1 }, { k: "plane", slot: 2 }];
+    let metric = "nn_overlap";
+    function draw() {
+      const W = width(el), H = 340, m = { l: 56, r: 16, t: 12, b: 46 };
+      const sx = logs(0.8, 60, m.l, W - m.r), sy = lin(0, 1, H - m.b, m.t);
+      const xt = [1, 2, 5, 10, 20, 50].map(v => ({ v, label: v + "×" })), yt = [0, .25, .5, .75, 1].map(v => ({ v, label: pct(v) }));
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Share of map neighbours that are genome neighbours against coverage">`;
+      s += axes(W, H, m, sx, sy, xt, yt, "coverage (log scale)", metric === "nn_overlap" ? "map neighbours that overlap" : "map neighbours within 10 kb");
+      const marks = [];
+      for (const pieces of ["tiles", "reads"]) {
+        const ch = rows.filter(r => r.pieces === pieces && r.map === "line").sort((a, b) => a.coverage - b.coverage);
+        const ck = metric === "nn_overlap" ? "chance_overlap" : "chance_near";
+        s += `<path d="${ch.map((r, i) => (i ? "L" : "M") + sx(r.coverage) + "," + sy(r[ck])).join("")}" fill="none" stroke="${css("--axis")}" stroke-width="2" ${pieces === "reads" ? 'stroke-dasharray="5 4"' : ""}/>`;
+        for (const mp of MAPS) {
+          const P = rows.filter(r => r.pieces === pieces && r.map === mp.k).sort((a, b) => a.coverage - b.coverage);
+          if (!P.length) continue;
+          const c = Report.color(mp.slot);
+          s += `<path d="${P.map((r, i) => (i ? "L" : "M") + sx(r.coverage) + "," + sy(r[metric])).join("")}" fill="none" stroke="${c}" stroke-width="2" ${pieces === "reads" ? 'stroke-dasharray="5 4"' : ""}/>`;
+          for (const r of P) {
+            s += `<circle cx="${sx(r.coverage)}" cy="${sy(r[metric])}" r="4" fill="${c}"/>`;
+            marks.push({ x: sx(r.coverage), y: sy(r[metric]), r, pieces, map: mp.k });
+          }
+        }
+      }
+      s += "</svg>";
+      el.innerHTML = s;
+      const svg = el.querySelector("svg");
+      svg.addEventListener("mousemove", ev => {
+        const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+        let best = null, bd = 400;
+        for (const q of marks) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = q; } }
+        if (best) tip.show(`<b>${best.map}, ${best.pieces === "tiles" ? "windows" : "reads"}, ${best.r.coverage}×</b><br>overlap: ${pct(best.r.nn_overlap)}<br>within 10 kb: ${pct(best.r.nn_near)}<br>chance: ${fmt(100 * best.r.chance_overlap, 1)}% / ${fmt(100 * best.r.chance_near, 1)}%`, best.x, best.y);
+        else tip.hide();
+      });
+      svg.addEventListener("mouseleave", () => tip.hide());
+      legend($("cov-legend"), MAPS.map(mp => ({ name: mp.k, c: Report.color(mp.slot) })).concat([{ name: "chance", c: css("--axis") }, { name: "reads (dashed)", c: css("--ink-soft"), dash: 1 }]));
+      Report.table($("cov-table"), [{ key: "pieces", label: "pieces" }, { key: "coverage", label: "coverage (×)" }, { key: "map", label: "map" },
+        { key: "nn_overlap", label: "neighbours that overlap (%)", fmt: v => fmt(100 * v, 1) }, { key: "nn_near", label: "neighbours within 10 kb (%)", fmt: v => fmt(100 * v, 1) },
+        { key: "chance_overlap", label: "chance, overlap (%)", fmt: v => fmt(100 * v, 1) }], rows.slice().sort((a, b) => (a.pieces > b.pieces) - (a.pieces < b.pieces) || a.coverage - b.coverage));
+    }
+    document.querySelectorAll('input[name="cov-metric"]').forEach(i => i.addEventListener("change", () => { metric = i.value; draw(); }));
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  })();
+
+  // ---------------------------------------------------------------- Figure: dot plots
+  (async function () {
+    const el = $("dot-chart"), dots = await (await fetch("data/dotplots.json")).json();
+    const SETS = [["hydro", "Hydrogenobaculum"], ["copro", "Coprothermobacter"], ["thermo", "Thermococcus"], ["akk", "Akkermansia"],
+      ["steno", "Stenotrophomonas"], ["mix5", "the five, mixed"], ["chloro3", "three Chlorobiaceae, mixed"], ["mix20", "20 genomes, mixed"],
+      ["hydroR5", "Hydrogenobaculum, reads 5×"], ["hydroR20", "Hydrogenobaculum, reads 20×"], ["hydroR50", "Hydrogenobaculum, reads 50×"],
+      ["hydroR50e5", "Hydrogenobaculum, reads 50×, 5% errors"], ["stenoR50", "Stenotrophomonas, reads 50×"],
+      ["mix5R50", "the five, reads 50×"], ["mix5R50e5", "the five, reads 50×, 5% errors"]].filter(([k]) => Object.values(dots).some(d => d.set === k));
+    const sSet = $("dot-set"), sLen = $("dot-len"), sK = $("dot-k"), sMode = $("dot-mode");
+    sSet.innerHTML = SETS.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
+    function options() {
+      const avail = Object.values(dots).filter(d => d.set === sSet.value && String(d.k) === sK.value && d.mode === sMode.value).map(d => d.L);
+      const Ls = [...new Set(avail)].sort((a, b) => a - b), prev = +sLen.value || 10000;
+      sLen.innerHTML = Ls.map(L => `<option value="${L}">${L / 1000} kb${sSet.value.includes("R") ? " (median)" : ""}</option>`).join("");
+      if (Ls.length) sLen.value = Ls.includes(prev) ? prev : Ls.reduce((a, b) => Math.abs(b - prev) < Math.abs(a - prev) ? b : a);
+    }
+    function draw() {
+      const d = dots[`${sSet.value}|${sMode.value}|${sLen.value}|${sK.value}`];
+      const W = width(el), H = Math.min(W * 0.8, 520), m = { l: 56, r: 12, t: 10, b: 46 };
+      if (!d) { el.innerHTML = `<p>No map for this combination.</p>`; return; }
+      const many = d.genomes.length > 8, cols = d.genomes.map((_, i) => many ? Report.color(i % 2) : Report.color(i));
+      const stats = [{ name: `${fmt(d.n)} pieces, ${fmt(d.contigs)} contigs, NG50 ${fmt(d.ng50_kb, d.ng50_kb < 10 ? 1 : 0)} kb, ${pct(d.joined)} of neighbours joined${many ? "; genomes alternate in colour" : ""}`, c: "transparent" }];
+      if (d.ang) {
+        // polar view: each piece is a radial bar at its angle on the t-SNE circle, its height the piece's position
+        const S = Math.min(W, 560), cx = W / 2, cy = S / 2, R1 = S / 2 - 30, R0 = R1 * 0.3, mixed = d.genomes.length > 1;
+        // one genome: height in Mb; a mixture: percentage of the way along the piece's own genome
+        const off = d.glen.map((_, i) => d.glen.slice(0, i).reduce((a, b) => a + b, 0)), tot = mixed ? 100 : d.glen[0];
+        const h = i => mixed ? (d.pos[i] - off[d.g[i]]) / d.glen[d.g[i]] * 100 : d.pos[i];
+        const rad = v => R0 + Math.max(0, Math.min(tot, v)) / tot * (R1 - R0);
+        const { g } = canvasIn(el, W, S, `Circle map of ${d.genomes.join(", ")}: each piece drawn at its angle on the t-SNE circle, with a bar whose height is its position in the genome`);
+        const mstep = mixed ? 25 : tot > 3000 ? 1000 : 500;
+        g.lineWidth = 1; g.strokeStyle = css("--grid"); g.fillStyle = css("--muted"); g.textAlign = "left"; g.textBaseline = "middle";
+        for (let v = 0; v <= tot; v += mstep) { g.beginPath(); g.arc(cx, cy, rad(v), 0, 2 * Math.PI); g.stroke(); g.fillText(mixed ? v + "%" : fmt(v / 1000, mstep < 1000 ? 1 : 0), cx + 4, cy - rad(v) - 7); }
+        g.fillText(mixed ? "along own genome" : "Mb", cx + 4, cy - R1 - 20);
+        g.strokeStyle = css("--axis"); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R0, 0, 2 * Math.PI); g.stroke();
+        g.textAlign = "center"; g.fillStyle = css("--ink-soft");
+        g.fillText("t-SNE circle", cx, cy - 8); g.fillText("(angle = map position)", cx, cy + 10);
+        const o = d.ang.map((_, i) => i).sort((a, b) => d.ang[a] - d.ang[b]);
+        g.lineWidth = Math.max(1, Math.min(2.5, 2 * Math.PI * R0 / d.ang.length * 1.5));
+        for (const i of o) {
+          const t = d.ang[i] / 1800 * Math.PI - Math.PI / 2, c = Math.cos(t), sn = Math.sin(t);
+          g.strokeStyle = cols[d.g[i]]; g.globalAlpha = 0.85;
+          g.beginPath(); g.moveTo(cx + R0 * c, cy + R0 * sn); g.lineTo(cx + rad(h(i)) * c, cy + rad(h(i)) * sn); g.stroke();
+        }
+        g.globalAlpha = 1;
+        legend($("dot-legend"), (many ? [] : d.genomes.map((n, i) => ({ name: n, c: cols[i] }))).concat(stats));
+        table(); return;
+      }
+      const tot = d.total_kb / 1000, sx = lin(0, tot, m.l, W - m.r), sy = lin(0, 1000, H - m.b, m.t);
+      const step = tot > 20 ? 10 : tot > 8 ? 2 : tot > 3 ? 1 : 0.5;
+      const xt = []; for (let v = 0; v <= tot + 1e-9; v += step) xt.push({ v, label: fmt(v, step < 1 ? 1 : 0) });
+      const ys = (() => { const raw = d.n / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(f => f * p).find(v => v >= raw); })();
+      const yt = []; for (let v = 0; v <= d.n; v += ys) yt.push({ v: v / d.n * 1000, label: fmt(v) });
+      const { g } = canvasIn(el, W, H, `Dot plot of t-SNE order against genome position for ${d.genomes.join(", ")}`);
+      canvasAxes(g, W, H, m, sx, sy, xt, yt, "position in the genome (Mb)", "rank along the map");
+      const r = d.rank.length > 2000 ? 1.4 : 2;
+      for (let i = 0; i < d.rank.length; i++) {
+        g.fillStyle = cols[d.g[i]]; g.fillRect(sx(d.pos[i] / 1000) - r / 2, sy(d.rank[i]) - r / 2, r, r);
+      }
+      legend($("dot-legend"), (many ? [] : d.genomes.map((n, i) => ({ name: n, c: cols[i] }))).concat(stats));
+      table();
+    }
+    function table() {
+      Report.table($("dot-table"), [{ key: "set", label: "genomes" }, { key: "mode", label: "map" }, { key: "L", label: "piece length (kb)", fmt: v => fmt(v / 1000, 0) },
+        { key: "k", label: "k-mer" }, { key: "n", label: "pieces", fmt: v => fmt(v) }, { key: "contigs", label: "contigs", fmt: v => fmt(v) },
+        { key: "ng50_kb", label: "NG50 (kb)", fmt: v => fmt(v, 1) }, { key: "joined", label: "neighbours joined (%)", fmt: v => fmt(100 * v, 1) }],
+        Object.values(dots).filter(x => x.set === sSet.value).sort((a, b) => a.k - b.k || (a.mode > b.mode) - (a.mode < b.mode) || a.L - b.L)
+          .map(x => Object.assign({}, x, { set: SETS.find(s => s[0] === x.set)[1] })));
+    }
+    sSet.value = "hydro"; sK.value = "5"; options(); sLen.value = "20000";
+    [sSet, sK, sMode].forEach(s => s.addEventListener("change", () => { options(); draw(); }));
+    sLen.addEventListener("change", draw);
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  })();
+
+  // ---------------------------------------------------------------- metrics for the last two figures
+  const metricsP = Report.csv("data/metrics.csv");
+  const GEN = [["hydro", "Hydrogenobaculum"], ["copro", "Coprothermobacter"], ["thermo", "Thermococcus"], ["akk", "Akkermansia"],
+    ["steno", "Stenotrophomonas"], ["mix5", "the five, mixed"]];
+
+  // ---------------------------------------------------------------- Figure: NG50 against length
+  (async function () {
+    const el = $("len-chart"), tip = Report.tip(el), M = await metricsP;
+    const sK = $("len-k"), sMode = $("len-mode");
+    function draw() {
+      const k = +sK.value, mode = sMode.value;
+      const pick = (s, L) => M.find(r => r.set === s && r.L === L && r.k === k && r.mode === mode && r.args === "" &&
+        (r.tag.startsWith("base_") || r.tag.startsWith("circ_")));
+      const W = width(el), H = 340, m = { l: 56, r: 16, t: 12, b: 46 };
+      const sx = logs(0.85, 23, m.l, W - m.r), sy = logs(1, 200, H - m.b, m.t);
+      const xt = [1, 2, 5, 10, 20].map(v => ({ v, label: v })), yt = [1, 3, 10, 30, 100].map(v => ({ v, label: v }));
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="NG50 against window length">` +
+        axes(W, H, m, sx, sy, xt, yt, "window length (kb, log scale)", "NG50 (kb, log scale)");
+      const marks = [], table = [];
+      GEN.forEach(([g, name], slot) => {
+        const P = [1000, 2000, 5000, 10000, 20000].map(L => pick(g, L)).filter(Boolean);
+        const c = Report.color(slot);
+        s += `<path d="${P.map((r, i) => (i ? "L" : "M") + sx(r.L / 1000) + "," + sy(r.ng50_kb)).join("")}" fill="none" stroke="${c}" stroke-width="2" ${g === "mix5" ? 'stroke-dasharray="5 4"' : ""}/>`;
+        for (const r of P) { s += `<circle cx="${sx(r.L / 1000)}" cy="${sy(r.ng50_kb)}" r="4" fill="${c}"/>`; marks.push({ x: sx(r.L / 1000), y: sy(r.ng50_kb), r, name }); table.push(Object.assign({ name }, r)); }
+      });
+      el.innerHTML = s + "</svg>";
+      const svg = el.querySelector("svg");
+      svg.addEventListener("mousemove", ev => {
+        const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+        let best = null, bd = 400;
+        for (const q of marks) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = q; } }
+        if (best) tip.show(`<b>${esc(best.name)}, ${best.r.L / 1000} kb</b><br>NG50 ${fmt(best.r.ng50_kb, 1)} kb<br>${fmt(best.r.contigs)} contigs from ${fmt(best.r.n)} windows`, best.x, best.y);
+        else tip.hide();
+      });
+      svg.addEventListener("mouseleave", () => tip.hide());
+      legend($("len-legend"), GEN.map(([g, n], slot) => ({ name: n, c: Report.color(slot), dash: g === "mix5" })));
+      Report.table($("len-table"), [{ key: "name", label: "genomes" }, { key: "L", label: "window length (kb)", fmt: v => v / 1000 },
+        { key: "n", label: "windows", fmt: v => fmt(v) }, { key: "contigs", label: "contigs", fmt: v => fmt(v) }, { key: "ng50_kb", label: "NG50 (kb)", fmt: v => fmt(v, 1) },
+        { key: "joined", label: "neighbours joined (%)", fmt: v => fmt(100 * v, 1) }], table);
+    }
+    [sK, sMode].forEach(s => s.addEventListener("change", draw));
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  })();
+
+  // ---------------------------------------------------------------- Figure: variation
+  (async function () {
+    const el = $("var-chart"), tip = Report.tip(el), M = await metricsP;
+    const by = Object.fromEntries(M.map(r => [r.tag, r]));
+    const COND = [["hydro_L2000_k4", "Hydrogenobaculum, 2 kb, 4-mers"], ["hydro_L10000_k5", "Hydrogenobaculum, 10 kb, 5-mers"],
+      ["mix5_L2000_k5", "the five mixed, 2 kb, 5-mers"], ["mix5_L10000_k5", "the five mixed, 10 kb, 5-mers"]];
+    const ROWS = [["default", b => "base_" + b], ["nearest-neighbour seed 2", b => `var_${b}_pca_s2`], ["nearest-neighbour seed 3", b => `var_${b}_pca_s3`]]
+      .concat([1, 2, 3, 4, 5].map(i => [`random start, seed ${i}`, b => `var_${b}_rand_s${i}`]))
+      .concat([[500, 250], [1000, 750], [4000, 3750], [10000, 9750]].map(([n, it]) => [`${fmt(n)} iterations`, b => `var_${b}_it${it}`]))
+      .concat([["30,000 iterations", b => `long_${b}_it29750`], ["perplexity 5", b => `var_${b}_perp5`], ["perplexity 10", b => `var_${b}_perp10`],
+        ["perplexity 30, 96 neighbours", b => `var_${b}_perp30`], ["early exaggeration 4", b => `var_${b}_ee4`], ["early exaggeration 32", b => `var_${b}_ee32`],
+        ["early phase 1,000 iterations", b => `var_${b}_eeit1000`], ["late exaggeration 2", b => `var_${b}_exag2`], ["late exaggeration 4", b => `var_${b}_exag4`]]);
+    function draw() {
+      const W = width(el), rh = 22, m = { l: Math.min(210, W * 0.42), r: 16, t: 8, b: 46 }, H = m.t + m.b + rh * ROWS.length;
+      const sx = lin(0, 1, m.l, W - m.r), yOf = i => m.t + rh * (i + 0.5);
+      let s = `<svg width="${W}" height="${H}" role="img" aria-label="Share of joined neighbours for each setting">`;
+      s += '<g class="grid">' + [0, .25, .5, .75, 1].map(v => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${css("--grid")}"/>` +
+        `<text x="${sx(v)}" y="${H - m.b + 18}" text-anchor="middle">${pct(v)}</text>`).join("") + "</g>";
+      s += '<g class="axis">' + ROWS.map(([n], i) => `<text x="${m.l - 8}" y="${yOf(i) + 4}" text-anchor="end">${esc(n)}</text>`).join("") +
+        `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">neighbours on the line that are joined</text>` +
+        `<text transform="translate(14,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">setting</text></g>`;
+      const marks = [], table = [];
+      ROWS.forEach(([name, f], i) => {
+        const row = { setting: name };
+        COND.forEach(([b, cn], slot) => {
+          const r = by[f(b)];
+          if (!r) return;
+          const x = sx(r.joined), y = yOf(i) + (slot - 1.5) * 3;
+          s += `<circle cx="${x}" cy="${y}" r="4.5" fill="${Report.color(slot)}"/>`;
+          marks.push({ x, y, r, name, cn });
+          row[b] = r.joined;
+        });
+        table.push(row);
+      });
+      el.innerHTML = s + "</svg>";
+      const svg = el.querySelector("svg");
+      svg.addEventListener("mousemove", ev => {
+        const b = el.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+        let best = null, bd = 200;
+        for (const q of marks) { const d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < bd) { bd = d; best = q; } }
+        if (best) tip.show(`<b>${esc(best.cn)}</b><br>${esc(best.name)}<br>joined ${pct(best.r.joined)}, NG50 ${fmt(best.r.ng50_kb, 1)} kb, ${fmt(best.r.contigs)} contigs`, best.x, best.y);
+        else tip.hide();
+      });
+      svg.addEventListener("mouseleave", () => tip.hide());
+      legend($("var-legend"), COND.map(([b, n], slot) => ({ name: n, c: Report.color(slot) })));
+      Report.table($("var-table"), [{ key: "setting", label: "setting" }].concat(COND.map(([b, n]) => ({ key: b, label: n + " (% joined)", fmt: v => v === undefined ? "" : fmt(100 * v, 1) }))), table);
+    }
+    Report.onTheme(draw); addEventListener("resize", draw); draw();
+  })();
+})();
+</script>
+</body></html>

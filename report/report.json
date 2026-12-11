@@ -1,0 +1,51 @@
+{
+  "slug": "tsne-genome-assembly",
+  "title": "Can you assemble a genome with t-SNE?",
+  "dek": "Our t-SNE maps of nanopore reads grow long worms where coverage is high. We simulated reads from finished genomes to see whether the worms follow the chromosome, then tried a one-dimensional t-SNE as an assembler.",
+  "summary": "In t-SNE maps of simulated 5 kb reads at 20× coverage, 98% of each read's nearest map neighbours overlap it in the genome: the worms in our nanopore maps are stretches of chromosome, drawn by overlap rather than composition. A one-dimensional t-SNE puts overlapping pieces in order over tens of kilobases, but shuffles those stretches, so it does not assemble a genome.",
+  "status": "draft",
+  "published": null,
+  "updated": "2026-12-11T03:57",
+  "authors": [
+    {
+      "name": "R. Eric Collins",
+      "url": "https://cryomics.org/people/",
+      "affil": [
+        1
+      ]
+    }
+  ],
+  "affiliations": [
+    "Cryomics Lab, University of Manitoba"
+  ],
+  "ai": {
+    "tools": [
+      "Claude Opus 5.5"
+    ],
+    "role": "added line and circle modes to fastsne, designed and ran the simulations, and drafted the analysis code, text and figures from the results",
+    "reviewed_by": [],
+    "reviewed": null
+  },
+  "code": "https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/f38b5d9",
+  "data": [
+    {
+      "label": "GTDB release 232",
+      "url": "https://data.gtdb.ecogenomic.org/releases/release232/"
+    },
+    {
+      "label": "fastsne (commit 2e6eefa)",
+      "url": "https://github.com/rec3141/fastsne/tree/2e6eefa"
+    }
+  ],
+  "doi": null,
+  "thumbnail": "img/thumb.png",
+  "tags": [
+    "t-SNE",
+    "k-mers",
+    "assembly",
+    "nanopore",
+    "methods"
+  ],
+  "changelog": [],
+  "first_deployed": "2026-12-11"
+}

@@ -1,0 +1,21 @@
+accession,species,length_bp,gc_percent,in_sets
+GCF_000020785.1,"Hydrogenobaculum sp003543175",1559514,34.8,hydro mix5 mix20
+GCF_000020945.1,"Coprothermobacter proteolyticus",1424912,44.8,copro mix5 mix20
+GCF_000246985.2,"Thermococcus_A litoralis",2215172,43.1,thermo mix5 mix20
+GCF_000020225.1,"Akkermansia muciniphila",2664102,55.8,akk mix5 mix20
+GCF_000020665.1,"Stenotrophomonas maltophilia_L",4573969,66.3,steno mix5 mix20
+GCF_000020325.1,"Sulfurihydrogenibium sp003510745",1838442,32.0,mix20
+GCF_000020465.1,"Chlorobium limicola",2763181,51.3,chloro3 mix20
+GCF_000020505.1,"Chlorobaculum parvum_A",2289249,55.8,chloro3 mix20
+GCF_000020525.1,"Chloroherpeton thalassium",3293456,45.0,mix20
+GCF_000020585.3,"Alteromonas mediterranea",4480937,44.9,mix20
+GCF_000020605.1,"Roseburia rectalis",3449685,41.5,mix20
+GCF_000020645.1,"Chlorobium phaeoclathratiforme",3018238,48.1,chloro3 mix20
+GCF_000020725.1,"Geomonas bemidjiensis",4615150,60.3,mix20
+GCF_000020985.1,"Thermodesulfovibrio yellowstonii",2003803,34.1,mix20
+GCF_000284015.1,"Blastococcus saxobsidens_A",4875340,72.9,mix20
+GCF_000284035.1,"Nocardia cyriacigeorgica_B",6194645,68.4,mix20
+GCF_000284255.1,"Rubrivivax gelatinosus_A",5043253,71.2,mix20
+GCF_000284375.1,"Bradyrhizobium japonicum",9207384,63.7,mix20
+GCF_000284415.1,"Pararhodospirillum photometricum",3876289,64.7,mix20
+GCF_000284455.1,"Synechocystis sp000284455",3570114,47.7,mix20
