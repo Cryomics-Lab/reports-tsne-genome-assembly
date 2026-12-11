@@ -44,7 +44,7 @@
 <p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
 <h1>Can you assemble a genome with t-SNE?</h1>
 <p class="r-dek">Our t-SNE maps of nanopore reads grow long worms where coverage is high. We simulated reads from finished genomes to see whether the worms follow the chromosome, then tried a one-dimensional t-SNE as an assembler.</p>
-<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-11">11 Dec 2026</time></span><span>Last revised <time datetime="2026-12-11">11 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/f38b5d9">Code</a></li><li><a href="https://data.gtdb.ecogenomic.org/releases/release232/">GTDB release 232</a></li><li><a href="https://github.com/rec3141/fastsne/tree/2e6eefa">fastsne (commit 2e6eefa)</a></li></ul></div></div>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-11">11 Dec 2026</time></span><span>Last revised <time datetime="2026-12-11">11 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/035d859">Code</a></li><li><a href="https://data.gtdb.ecogenomic.org/releases/release232/">GTDB release 232</a></li><li><a href="https://github.com/rec3141/fastsne/tree/2e6eefa">fastsne (commit 2e6eefa)</a></li></ul></div></div>
 <p class="r-ai"><strong>How this was made.</strong> Claude Opus 5.5 added line and circle modes to fastsne, designed and ran the simulations, and drafted the analysis code, text and figures from the results. <strong>Not yet reviewed by a person.</strong></p>
 </header>
 <!-- /r:title -->
@@ -230,7 +230,8 @@
     diagonals are stretches put in the right order. Circle maps: each piece is a bar standing on the t-SNE circle at
     its angle, and the bar's height is where the piece starts in the genome (for a mixture, how far along its own
     genome, in percent). A perfect assembly would be one spiral per genome; stretches put in the right order are
-    short ramps, rising or falling. Where the pieces fill only part of the circle, the map's ends had not met. Up to 3,000 pieces per map are drawn. Windows overlap ten times;
+    short ramps, rising or falling. Where the pieces fill less than 300° of the circle (the map's ends had not met),
+    their arc is stretched to the full circle, with its two ends at the top; the legend gives the arc they fill. Up to 3,000 pieces per map are drawn. Windows overlap ten times;
     "reads" are simulated reads with a median length of 5 kb at the coverage shown.</figcaption>
     <details class="r-table" id="dot-table"></details>
   </figure>
@@ -736,22 +737,35 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
         const off = d.glen.map((_, i) => d.glen.slice(0, i).reduce((a, b) => a + b, 0)), tot = mixed ? 100 : d.glen[0];
         const h = i => mixed ? (d.pos[i] - off[d.g[i]]) / d.glen[d.g[i]] * 100 : d.pos[i];
         const rad = v => R0 + Math.max(0, Math.min(tot, v)) / tot * (R1 - R0);
+        // d.ang: place along the arc the pieces fill (0-9999). An arc under 300 degrees is stretched to the full circle,
+        // its two ends meeting at the top; otherwise each piece is drawn at its real angle.
+        const arc = d.arc, stretch = arc < 300;
+        const ang = a => stretch ? (a / 9999 * 0.98 + 0.01) * 3600 : (d.arc_start + a / 9999 * arc) * 10;
         const { g } = canvasIn(el, W, S, `Circle map of ${d.genomes.join(", ")}: each piece drawn at its angle on the t-SNE circle, with a bar whose height is its position in the genome`);
         const mstep = mixed ? 25 : tot > 3000 ? 1000 : 500;
-        g.lineWidth = 1; g.strokeStyle = css("--grid"); g.fillStyle = css("--muted"); g.textAlign = "left"; g.textBaseline = "middle";
-        for (let v = 0; v <= tot; v += mstep) { g.beginPath(); g.arc(cx, cy, rad(v), 0, 2 * Math.PI); g.stroke(); g.fillText(mixed ? v + "%" : fmt(v / 1000, mstep < 1000 ? 1 : 0), cx + 4, cy - rad(v) - 7); }
-        g.fillText(mixed ? "along own genome" : "Mb", cx + 4, cy - R1 - 20);
+        g.lineWidth = 1; g.strokeStyle = css("--grid");
+        for (let v = 0; v <= tot; v += mstep) { g.beginPath(); g.arc(cx, cy, rad(v), 0, 2 * Math.PI); g.stroke(); }
         g.strokeStyle = css("--axis"); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R0, 0, 2 * Math.PI); g.stroke();
         g.textAlign = "center"; g.fillStyle = css("--ink-soft");
         g.fillText("t-SNE circle", cx, cy - 8); g.fillText("(angle = map position)", cx, cy + 10);
-        const o = d.ang.map((_, i) => i).sort((a, b) => d.ang[a] - d.ang[b]);
+        const o = d.ang.map((_, i) => i).sort((a, b) => ang(d.ang[a]) - ang(d.ang[b]));
         g.lineWidth = Math.max(1, Math.min(2.5, 2 * Math.PI * R0 / d.ang.length * 1.5));
         for (const i of o) {
-          const t = d.ang[i] / 1800 * Math.PI - Math.PI / 2, c = Math.cos(t), sn = Math.sin(t);
+          const t = ang(d.ang[i]) / 1800 * Math.PI - Math.PI / 2, c = Math.cos(t), sn = Math.sin(t);
           g.strokeStyle = cols[d.g[i]]; g.globalAlpha = 0.85;
           g.beginPath(); g.moveTo(cx + R0 * c, cy + R0 * sn); g.lineTo(cx + rad(h(i)) * c, cy + rad(h(i)) * sn); g.stroke();
         }
         g.globalAlpha = 1;
+        if (stretch) {   // where the stretched arc's two ends meet
+          g.strokeStyle = css("--axis"); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(cx, cy - R0); g.lineTo(cx, cy - R1 - 6); g.stroke(); g.setLineDash([]);
+        }
+        // radial scale, on a halo so it reads over the bars
+        g.font = "12px system-ui, -apple-system, Segoe UI, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.lineJoin = "round";
+        const lab = (t, x, y) => { g.strokeStyle = css("--paper"); g.lineWidth = 4; g.strokeText(t, x, y); g.fillStyle = css("--muted"); g.fillText(t, x, y); };
+        for (let v = 0; v <= tot; v += mstep) lab(mixed ? v + "%" : fmt(v / 1000, mstep < 1000 ? 1 : 0), cx + 6, cy - rad(v));
+        lab(mixed ? "along own genome" : "Mb", cx + 6, cy - R1 - 16);
+        if (stretch) { g.textAlign = "right"; lab("ends of the arc", cx - 6, cy - R1 - 16); }
+        stats[0].name += stretch ? `; the pieces fill ${fmt(arc)}° of the circle, stretched here to all of it` : `; the pieces fill ${fmt(arc)}° of the circle`;
         legend($("dot-legend"), (many ? [] : d.genomes.map((n, i) => ({ name: n, c: cols[i] }))).concat(stats));
         table(); return;
       }
