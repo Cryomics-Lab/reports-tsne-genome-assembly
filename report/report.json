@@ -5,7 +5,7 @@
   "summary": "In t-SNE maps of simulated 5 kb reads at 20× coverage, 98% of each read's nearest map neighbours overlap it in the genome: the worms in our nanopore maps are stretches of chromosome, drawn by overlap rather than composition. A one-dimensional t-SNE puts overlapping pieces in order over tens of kilobases, but shuffles those stretches, so it does not assemble a genome.",
   "status": "draft",
   "published": null,
-  "updated": "2026-12-11T04:45",
+  "updated": "2026-12-11T05:20",
   "authors": [
     {
       "name": "R. Eric Collins",
@@ -26,15 +26,15 @@
     "reviewed_by": [],
     "reviewed": null
   },
-  "code": "https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/c5dbf9a",
+  "code": "https://github.com/Cryomics-Lab/reports-tsne-genome-assembly/tree/641d6f0",
   "data": [
     {
       "label": "GTDB release 232",
       "url": "https://data.gtdb.ecogenomic.org/releases/release232/"
     },
     {
-      "label": "fastsne (commit d057263)",
-      "url": "https://github.com/rec3141/fastsne/tree/d057263"
+      "label": "fastsne (commit 31cc050)",
+      "url": "https://github.com/rec3141/fastsne/tree/31cc050"
     }
   ],
   "doi": null,
