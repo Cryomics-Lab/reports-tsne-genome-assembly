@@ -1,0 +1,4 @@
+long_mix5_L10000_k5_it29750	mix5	10000	5	--iters 29750
+long_hydro_L2000_k4_it29750	hydro	2000	4	--iters 29750
+long_mix5_L10000_k5_circ_it29750	mix5	10000	5	--iters 29750 --circle auto
+long_mix5_L2000_k5_it29750	mix5	2000	5	--iters 29750

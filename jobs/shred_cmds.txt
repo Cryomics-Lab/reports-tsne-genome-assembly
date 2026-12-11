@@ -1,0 +1,60 @@
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 4 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L1000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L1000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 4 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L1000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 4 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L1000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 4 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L1000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L1000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 5 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L1000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L1000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 5 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L1000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 5 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L1000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 5 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L1000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 1000 --step 100 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L1000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 4 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L2000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L2000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 4 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L2000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 4 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L2000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 4 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L2000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L2000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 5 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L2000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L2000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 5 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L2000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 5 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L2000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 5 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L2000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 2000 --step 200 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L2000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 4 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L5000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L5000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 4 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L5000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 4 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L5000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 4 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L5000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L5000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 5 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L5000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L5000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 5 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L5000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 5 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L5000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 5 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L5000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --step 500 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L5000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 4 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L10000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L10000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 4 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L10000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 4 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L10000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 4 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L10000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L10000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 5 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L10000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L10000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 5 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L10000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 5 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L10000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 5 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L10000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 10000 --step 1000 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L10000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 4 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L20000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L20000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 4 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L20000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 4 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L20000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 4 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L20000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L20000_k4.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 5 genomes/GCF_000020225.1_genomic.fna.gz > shreds/akk_L20000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydro_L20000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 5 genomes/GCF_000246985.2_genomic.fna.gz > shreds/thermo_L20000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 5 genomes/GCF_000020665.1_genomic.fna.gz > shreds/steno_L20000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 5 genomes/GCF_000020945.1_genomic.fna.gz > shreds/copro_L20000_k5.tsv 2>/dev/null
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 20000 --step 2000 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz  > shreds/mix5_L20000_k5.tsv 2>/dev/null

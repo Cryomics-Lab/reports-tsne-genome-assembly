@@ -1,0 +1,184 @@
+var_hydro_L2000_k4_rand_s1	hydro	2000	4	--init random --seed 1
+var_hydro_L2000_k4_rand_s2	hydro	2000	4	--init random --seed 2
+var_hydro_L2000_k4_rand_s3	hydro	2000	4	--init random --seed 3
+var_hydro_L2000_k4_rand_s4	hydro	2000	4	--init random --seed 4
+var_hydro_L2000_k4_rand_s5	hydro	2000	4	--init random --seed 5
+var_hydro_L2000_k4_pca_s2	hydro	2000	4	--seed 2
+var_hydro_L2000_k4_pca_s3	hydro	2000	4	--seed 3
+var_hydro_L2000_k4_it250	hydro	2000	4	--iters 250
+var_hydro_L2000_k4_it750	hydro	2000	4	--iters 750
+var_hydro_L2000_k4_it3750	hydro	2000	4	--iters 3750
+var_hydro_L2000_k4_it9750	hydro	2000	4	--iters 9750
+var_hydro_L2000_k4_rand_it250	hydro	2000	4	--init random --iters 250
+var_hydro_L2000_k4_rand_it750	hydro	2000	4	--init random --iters 750
+var_hydro_L2000_k4_rand_it3750	hydro	2000	4	--init random --iters 3750
+var_hydro_L2000_k4_rand_it9750	hydro	2000	4	--init random --iters 9750
+var_hydro_L2000_k4_perp5	hydro	2000	4	--perplexity 5
+var_hydro_L2000_k4_perp10	hydro	2000	4	--perplexity 10
+var_hydro_L2000_k4_perp30	hydro	2000	4	--k 96 --perplexity 30
+var_hydro_L2000_k4_ee4	hydro	2000	4	--ee 4
+var_hydro_L2000_k4_ee32	hydro	2000	4	--ee 32
+var_hydro_L2000_k4_eeit1000	hydro	2000	4	--ee-iters 1000
+var_hydro_L2000_k4_exag2	hydro	2000	4	--exag 2
+var_hydro_L2000_k4_exag4	hydro	2000	4	--exag 4
+var_hydro_L2000_k5_rand_s1	hydro	2000	5	--init random --seed 1
+var_hydro_L2000_k5_rand_s2	hydro	2000	5	--init random --seed 2
+var_hydro_L2000_k5_rand_s3	hydro	2000	5	--init random --seed 3
+var_hydro_L2000_k5_rand_s4	hydro	2000	5	--init random --seed 4
+var_hydro_L2000_k5_rand_s5	hydro	2000	5	--init random --seed 5
+var_hydro_L2000_k5_pca_s2	hydro	2000	5	--seed 2
+var_hydro_L2000_k5_pca_s3	hydro	2000	5	--seed 3
+var_hydro_L2000_k5_it250	hydro	2000	5	--iters 250
+var_hydro_L2000_k5_it750	hydro	2000	5	--iters 750
+var_hydro_L2000_k5_it3750	hydro	2000	5	--iters 3750
+var_hydro_L2000_k5_it9750	hydro	2000	5	--iters 9750
+var_hydro_L2000_k5_rand_it250	hydro	2000	5	--init random --iters 250
+var_hydro_L2000_k5_rand_it750	hydro	2000	5	--init random --iters 750
+var_hydro_L2000_k5_rand_it3750	hydro	2000	5	--init random --iters 3750
+var_hydro_L2000_k5_rand_it9750	hydro	2000	5	--init random --iters 9750
+var_hydro_L2000_k5_perp5	hydro	2000	5	--perplexity 5
+var_hydro_L2000_k5_perp10	hydro	2000	5	--perplexity 10
+var_hydro_L2000_k5_perp30	hydro	2000	5	--k 96 --perplexity 30
+var_hydro_L2000_k5_ee4	hydro	2000	5	--ee 4
+var_hydro_L2000_k5_ee32	hydro	2000	5	--ee 32
+var_hydro_L2000_k5_eeit1000	hydro	2000	5	--ee-iters 1000
+var_hydro_L2000_k5_exag2	hydro	2000	5	--exag 2
+var_hydro_L2000_k5_exag4	hydro	2000	5	--exag 4
+var_hydro_L10000_k4_rand_s1	hydro	10000	4	--init random --seed 1
+var_hydro_L10000_k4_rand_s2	hydro	10000	4	--init random --seed 2
+var_hydro_L10000_k4_rand_s3	hydro	10000	4	--init random --seed 3
+var_hydro_L10000_k4_rand_s4	hydro	10000	4	--init random --seed 4
+var_hydro_L10000_k4_rand_s5	hydro	10000	4	--init random --seed 5
+var_hydro_L10000_k4_pca_s2	hydro	10000	4	--seed 2
+var_hydro_L10000_k4_pca_s3	hydro	10000	4	--seed 3
+var_hydro_L10000_k4_it250	hydro	10000	4	--iters 250
+var_hydro_L10000_k4_it750	hydro	10000	4	--iters 750
+var_hydro_L10000_k4_it3750	hydro	10000	4	--iters 3750
+var_hydro_L10000_k4_it9750	hydro	10000	4	--iters 9750
+var_hydro_L10000_k4_rand_it250	hydro	10000	4	--init random --iters 250
+var_hydro_L10000_k4_rand_it750	hydro	10000	4	--init random --iters 750
+var_hydro_L10000_k4_rand_it3750	hydro	10000	4	--init random --iters 3750
+var_hydro_L10000_k4_rand_it9750	hydro	10000	4	--init random --iters 9750
+var_hydro_L10000_k4_perp5	hydro	10000	4	--perplexity 5
+var_hydro_L10000_k4_perp10	hydro	10000	4	--perplexity 10
+var_hydro_L10000_k4_perp30	hydro	10000	4	--k 96 --perplexity 30
+var_hydro_L10000_k4_ee4	hydro	10000	4	--ee 4
+var_hydro_L10000_k4_ee32	hydro	10000	4	--ee 32
+var_hydro_L10000_k4_eeit1000	hydro	10000	4	--ee-iters 1000
+var_hydro_L10000_k4_exag2	hydro	10000	4	--exag 2
+var_hydro_L10000_k4_exag4	hydro	10000	4	--exag 4
+var_hydro_L10000_k5_rand_s1	hydro	10000	5	--init random --seed 1
+var_hydro_L10000_k5_rand_s2	hydro	10000	5	--init random --seed 2
+var_hydro_L10000_k5_rand_s3	hydro	10000	5	--init random --seed 3
+var_hydro_L10000_k5_rand_s4	hydro	10000	5	--init random --seed 4
+var_hydro_L10000_k5_rand_s5	hydro	10000	5	--init random --seed 5
+var_hydro_L10000_k5_pca_s2	hydro	10000	5	--seed 2
+var_hydro_L10000_k5_pca_s3	hydro	10000	5	--seed 3
+var_hydro_L10000_k5_it250	hydro	10000	5	--iters 250
+var_hydro_L10000_k5_it750	hydro	10000	5	--iters 750
+var_hydro_L10000_k5_it3750	hydro	10000	5	--iters 3750
+var_hydro_L10000_k5_it9750	hydro	10000	5	--iters 9750
+var_hydro_L10000_k5_rand_it250	hydro	10000	5	--init random --iters 250
+var_hydro_L10000_k5_rand_it750	hydro	10000	5	--init random --iters 750
+var_hydro_L10000_k5_rand_it3750	hydro	10000	5	--init random --iters 3750
+var_hydro_L10000_k5_rand_it9750	hydro	10000	5	--init random --iters 9750
+var_hydro_L10000_k5_perp5	hydro	10000	5	--perplexity 5
+var_hydro_L10000_k5_perp10	hydro	10000	5	--perplexity 10
+var_hydro_L10000_k5_perp30	hydro	10000	5	--k 96 --perplexity 30
+var_hydro_L10000_k5_ee4	hydro	10000	5	--ee 4
+var_hydro_L10000_k5_ee32	hydro	10000	5	--ee 32
+var_hydro_L10000_k5_eeit1000	hydro	10000	5	--ee-iters 1000
+var_hydro_L10000_k5_exag2	hydro	10000	5	--exag 2
+var_hydro_L10000_k5_exag4	hydro	10000	5	--exag 4
+var_mix5_L2000_k4_rand_s1	mix5	2000	4	--init random --seed 1
+var_mix5_L2000_k4_rand_s2	mix5	2000	4	--init random --seed 2
+var_mix5_L2000_k4_rand_s3	mix5	2000	4	--init random --seed 3
+var_mix5_L2000_k4_rand_s4	mix5	2000	4	--init random --seed 4
+var_mix5_L2000_k4_rand_s5	mix5	2000	4	--init random --seed 5
+var_mix5_L2000_k4_pca_s2	mix5	2000	4	--seed 2
+var_mix5_L2000_k4_pca_s3	mix5	2000	4	--seed 3
+var_mix5_L2000_k4_it250	mix5	2000	4	--iters 250
+var_mix5_L2000_k4_it750	mix5	2000	4	--iters 750
+var_mix5_L2000_k4_it3750	mix5	2000	4	--iters 3750
+var_mix5_L2000_k4_it9750	mix5	2000	4	--iters 9750
+var_mix5_L2000_k4_rand_it250	mix5	2000	4	--init random --iters 250
+var_mix5_L2000_k4_rand_it750	mix5	2000	4	--init random --iters 750
+var_mix5_L2000_k4_rand_it3750	mix5	2000	4	--init random --iters 3750
+var_mix5_L2000_k4_rand_it9750	mix5	2000	4	--init random --iters 9750
+var_mix5_L2000_k4_perp5	mix5	2000	4	--perplexity 5
+var_mix5_L2000_k4_perp10	mix5	2000	4	--perplexity 10
+var_mix5_L2000_k4_perp30	mix5	2000	4	--k 96 --perplexity 30
+var_mix5_L2000_k4_ee4	mix5	2000	4	--ee 4
+var_mix5_L2000_k4_ee32	mix5	2000	4	--ee 32
+var_mix5_L2000_k4_eeit1000	mix5	2000	4	--ee-iters 1000
+var_mix5_L2000_k4_exag2	mix5	2000	4	--exag 2
+var_mix5_L2000_k4_exag4	mix5	2000	4	--exag 4
+var_mix5_L2000_k5_rand_s1	mix5	2000	5	--init random --seed 1
+var_mix5_L2000_k5_rand_s2	mix5	2000	5	--init random --seed 2
+var_mix5_L2000_k5_rand_s3	mix5	2000	5	--init random --seed 3
+var_mix5_L2000_k5_rand_s4	mix5	2000	5	--init random --seed 4
+var_mix5_L2000_k5_rand_s5	mix5	2000	5	--init random --seed 5
+var_mix5_L2000_k5_pca_s2	mix5	2000	5	--seed 2
+var_mix5_L2000_k5_pca_s3	mix5	2000	5	--seed 3
+var_mix5_L2000_k5_it250	mix5	2000	5	--iters 250
+var_mix5_L2000_k5_it750	mix5	2000	5	--iters 750
+var_mix5_L2000_k5_it3750	mix5	2000	5	--iters 3750
+var_mix5_L2000_k5_it9750	mix5	2000	5	--iters 9750
+var_mix5_L2000_k5_rand_it250	mix5	2000	5	--init random --iters 250
+var_mix5_L2000_k5_rand_it750	mix5	2000	5	--init random --iters 750
+var_mix5_L2000_k5_rand_it3750	mix5	2000	5	--init random --iters 3750
+var_mix5_L2000_k5_rand_it9750	mix5	2000	5	--init random --iters 9750
+var_mix5_L2000_k5_perp5	mix5	2000	5	--perplexity 5
+var_mix5_L2000_k5_perp10	mix5	2000	5	--perplexity 10
+var_mix5_L2000_k5_perp30	mix5	2000	5	--k 96 --perplexity 30
+var_mix5_L2000_k5_ee4	mix5	2000	5	--ee 4
+var_mix5_L2000_k5_ee32	mix5	2000	5	--ee 32
+var_mix5_L2000_k5_eeit1000	mix5	2000	5	--ee-iters 1000
+var_mix5_L2000_k5_exag2	mix5	2000	5	--exag 2
+var_mix5_L2000_k5_exag4	mix5	2000	5	--exag 4
+var_mix5_L10000_k4_rand_s1	mix5	10000	4	--init random --seed 1
+var_mix5_L10000_k4_rand_s2	mix5	10000	4	--init random --seed 2
+var_mix5_L10000_k4_rand_s3	mix5	10000	4	--init random --seed 3
+var_mix5_L10000_k4_rand_s4	mix5	10000	4	--init random --seed 4
+var_mix5_L10000_k4_rand_s5	mix5	10000	4	--init random --seed 5
+var_mix5_L10000_k4_pca_s2	mix5	10000	4	--seed 2
+var_mix5_L10000_k4_pca_s3	mix5	10000	4	--seed 3
+var_mix5_L10000_k4_it250	mix5	10000	4	--iters 250
+var_mix5_L10000_k4_it750	mix5	10000	4	--iters 750
+var_mix5_L10000_k4_it3750	mix5	10000	4	--iters 3750
+var_mix5_L10000_k4_it9750	mix5	10000	4	--iters 9750
+var_mix5_L10000_k4_rand_it250	mix5	10000	4	--init random --iters 250
+var_mix5_L10000_k4_rand_it750	mix5	10000	4	--init random --iters 750
+var_mix5_L10000_k4_rand_it3750	mix5	10000	4	--init random --iters 3750
+var_mix5_L10000_k4_rand_it9750	mix5	10000	4	--init random --iters 9750
+var_mix5_L10000_k4_perp5	mix5	10000	4	--perplexity 5
+var_mix5_L10000_k4_perp10	mix5	10000	4	--perplexity 10
+var_mix5_L10000_k4_perp30	mix5	10000	4	--k 96 --perplexity 30
+var_mix5_L10000_k4_ee4	mix5	10000	4	--ee 4
+var_mix5_L10000_k4_ee32	mix5	10000	4	--ee 32
+var_mix5_L10000_k4_eeit1000	mix5	10000	4	--ee-iters 1000
+var_mix5_L10000_k4_exag2	mix5	10000	4	--exag 2
+var_mix5_L10000_k4_exag4	mix5	10000	4	--exag 4
+var_mix5_L10000_k5_rand_s1	mix5	10000	5	--init random --seed 1
+var_mix5_L10000_k5_rand_s2	mix5	10000	5	--init random --seed 2
+var_mix5_L10000_k5_rand_s3	mix5	10000	5	--init random --seed 3
+var_mix5_L10000_k5_rand_s4	mix5	10000	5	--init random --seed 4
+var_mix5_L10000_k5_rand_s5	mix5	10000	5	--init random --seed 5
+var_mix5_L10000_k5_pca_s2	mix5	10000	5	--seed 2
+var_mix5_L10000_k5_pca_s3	mix5	10000	5	--seed 3
+var_mix5_L10000_k5_it250	mix5	10000	5	--iters 250
+var_mix5_L10000_k5_it750	mix5	10000	5	--iters 750
+var_mix5_L10000_k5_it3750	mix5	10000	5	--iters 3750
+var_mix5_L10000_k5_it9750	mix5	10000	5	--iters 9750
+var_mix5_L10000_k5_rand_it250	mix5	10000	5	--init random --iters 250
+var_mix5_L10000_k5_rand_it750	mix5	10000	5	--init random --iters 750
+var_mix5_L10000_k5_rand_it3750	mix5	10000	5	--init random --iters 3750
+var_mix5_L10000_k5_rand_it9750	mix5	10000	5	--init random --iters 9750
+var_mix5_L10000_k5_perp5	mix5	10000	5	--perplexity 5
+var_mix5_L10000_k5_perp10	mix5	10000	5	--perplexity 10
+var_mix5_L10000_k5_perp30	mix5	10000	5	--k 96 --perplexity 30
+var_mix5_L10000_k5_ee4	mix5	10000	5	--ee 4
+var_mix5_L10000_k5_ee32	mix5	10000	5	--ee 32
+var_mix5_L10000_k5_eeit1000	mix5	10000	5	--ee-iters 1000
+var_mix5_L10000_k5_exag2	mix5	10000	5	--exag 2
+var_mix5_L10000_k5_exag4	mix5	10000	5	--exag 4

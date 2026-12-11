@@ -1,0 +1,20 @@
+line_hydroS5000_k5	hydroS5000	5000	5	
+circ_hydroS5000_k5	hydroS5000	5000	5	--circle auto
+d2_hydroS5000_k5	hydroS5000	5000	5	--dims 2
+line_hydroS2500_k5	hydroS2500	5000	5	
+circ_hydroS2500_k5	hydroS2500	5000	5	--circle auto
+d2_hydroS2500_k5	hydroS2500	5000	5	--dims 2
+line_hydroS1000_k5	hydroS1000	5000	5	
+circ_hydroS1000_k5	hydroS1000	5000	5	--circle auto
+d2_hydroS1000_k5	hydroS1000	5000	5	--dims 2
+line_hydroS250_k5	hydroS250	5000	5	
+circ_hydroS250_k5	hydroS250	5000	5	--circle auto
+d2_hydroS250_k5	hydroS250	5000	5	--dims 2
+line_hydroR5_k5	hydroR5	5000	5	
+circ_hydroR5_k5	hydroR5	5000	5	--circle auto
+d2_hydroR5_k5	hydroR5	5000	5	--dims 2
+d2dd_hydroR5_k5	hydroR5	5000	5	--dims 2 --dedup 2
+line_hydroR10_k5	hydroR10	5000	5	
+circ_hydroR10_k5	hydroR10	5000	5	--circle auto
+d2_hydroR10_k5	hydroR10	5000	5	--dims 2
+d2dd_hydroR10_k5	hydroR10	5000	5	--dims 2 --dedup 2

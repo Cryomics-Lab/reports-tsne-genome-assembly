@@ -1,0 +1,99 @@
+circ_hydro_L2000_k4	hydro	2000	4	--circle auto
+circ_hydro_L2000_k5	hydro	2000	5	--circle auto
+circ_hydro_L5000_k4	hydro	5000	4	--circle auto
+circ_hydro_L5000_k5	hydro	5000	5	--circle auto
+circ_hydro_L10000_k4	hydro	10000	4	--circle auto
+circ_hydro_L10000_k5	hydro	10000	5	--circle auto
+circ_hydro_L20000_k4	hydro	20000	4	--circle auto
+circ_hydro_L20000_k5	hydro	20000	5	--circle auto
+circ_copro_L2000_k4	copro	2000	4	--circle auto
+circ_copro_L2000_k5	copro	2000	5	--circle auto
+circ_copro_L5000_k4	copro	5000	4	--circle auto
+circ_copro_L5000_k5	copro	5000	5	--circle auto
+circ_copro_L10000_k4	copro	10000	4	--circle auto
+circ_copro_L10000_k5	copro	10000	5	--circle auto
+circ_copro_L20000_k4	copro	20000	4	--circle auto
+circ_copro_L20000_k5	copro	20000	5	--circle auto
+circ_thermo_L2000_k4	thermo	2000	4	--circle auto
+circ_thermo_L2000_k5	thermo	2000	5	--circle auto
+circ_thermo_L5000_k4	thermo	5000	4	--circle auto
+circ_thermo_L5000_k5	thermo	5000	5	--circle auto
+circ_thermo_L10000_k4	thermo	10000	4	--circle auto
+circ_thermo_L10000_k5	thermo	10000	5	--circle auto
+circ_thermo_L20000_k4	thermo	20000	4	--circle auto
+circ_thermo_L20000_k5	thermo	20000	5	--circle auto
+circ_akk_L2000_k4	akk	2000	4	--circle auto
+circ_akk_L2000_k5	akk	2000	5	--circle auto
+circ_akk_L5000_k4	akk	5000	4	--circle auto
+circ_akk_L5000_k5	akk	5000	5	--circle auto
+circ_akk_L10000_k4	akk	10000	4	--circle auto
+circ_akk_L10000_k5	akk	10000	5	--circle auto
+circ_akk_L20000_k4	akk	20000	4	--circle auto
+circ_akk_L20000_k5	akk	20000	5	--circle auto
+circ_steno_L2000_k4	steno	2000	4	--circle auto
+circ_steno_L2000_k5	steno	2000	5	--circle auto
+circ_steno_L5000_k4	steno	5000	4	--circle auto
+circ_steno_L5000_k5	steno	5000	5	--circle auto
+circ_steno_L10000_k4	steno	10000	4	--circle auto
+circ_steno_L10000_k5	steno	10000	5	--circle auto
+circ_steno_L20000_k4	steno	20000	4	--circle auto
+circ_steno_L20000_k5	steno	20000	5	--circle auto
+circ_mix5_L2000_k4	mix5	2000	4	--circle auto
+circ_mix5_L2000_k5	mix5	2000	5	--circle auto
+circ_mix5_L5000_k4	mix5	5000	4	--circle auto
+circ_mix5_L5000_k5	mix5	5000	5	--circle auto
+circ_mix5_L10000_k4	mix5	10000	4	--circle auto
+circ_mix5_L10000_k5	mix5	10000	5	--circle auto
+circ_mix5_L20000_k4	mix5	20000	4	--circle auto
+circ_mix5_L20000_k5	mix5	20000	5	--circle auto
+line_hydroR20_k4	hydroR20	5000	4	
+circ_hydroR20_k4	hydroR20	5000	4	--circle auto
+d2_hydroR20_k4	hydroR20	5000	4	--dims 2
+d2dd_hydroR20_k4	hydroR20	5000	4	--dims 2 --dedup 2
+line_hydroR20_k5	hydroR20	5000	5	
+circ_hydroR20_k5	hydroR20	5000	5	--circle auto
+d2_hydroR20_k5	hydroR20	5000	5	--dims 2
+d2dd_hydroR20_k5	hydroR20	5000	5	--dims 2 --dedup 2
+line_hydroR50_k4	hydroR50	5000	4	
+circ_hydroR50_k4	hydroR50	5000	4	--circle auto
+d2_hydroR50_k4	hydroR50	5000	4	--dims 2
+d2dd_hydroR50_k4	hydroR50	5000	4	--dims 2 --dedup 2
+line_hydroR50_k5	hydroR50	5000	5	
+circ_hydroR50_k5	hydroR50	5000	5	--circle auto
+d2_hydroR50_k5	hydroR50	5000	5	--dims 2
+d2dd_hydroR50_k5	hydroR50	5000	5	--dims 2 --dedup 2
+line_hydroR50e5_k4	hydroR50e5	5000	4	
+circ_hydroR50e5_k4	hydroR50e5	5000	4	--circle auto
+d2_hydroR50e5_k4	hydroR50e5	5000	4	--dims 2
+d2dd_hydroR50e5_k4	hydroR50e5	5000	4	--dims 2 --dedup 2
+line_hydroR50e5_k5	hydroR50e5	5000	5	
+circ_hydroR50e5_k5	hydroR50e5	5000	5	--circle auto
+d2_hydroR50e5_k5	hydroR50e5	5000	5	--dims 2
+d2dd_hydroR50e5_k5	hydroR50e5	5000	5	--dims 2 --dedup 2
+line_stenoR50_k4	stenoR50	5000	4	
+circ_stenoR50_k4	stenoR50	5000	4	--circle auto
+d2_stenoR50_k4	stenoR50	5000	4	--dims 2
+d2dd_stenoR50_k4	stenoR50	5000	4	--dims 2 --dedup 2
+line_stenoR50_k5	stenoR50	5000	5	
+circ_stenoR50_k5	stenoR50	5000	5	--circle auto
+d2_stenoR50_k5	stenoR50	5000	5	--dims 2
+d2dd_stenoR50_k5	stenoR50	5000	5	--dims 2 --dedup 2
+line_mix5R50_k4	mix5R50	5000	4	
+circ_mix5R50_k4	mix5R50	5000	4	--circle auto
+d2_mix5R50_k4	mix5R50	5000	4	--dims 2
+d2dd_mix5R50_k4	mix5R50	5000	4	--dims 2 --dedup 2
+line_mix5R50_k5	mix5R50	5000	5	
+circ_mix5R50_k5	mix5R50	5000	5	--circle auto
+d2_mix5R50_k5	mix5R50	5000	5	--dims 2
+d2dd_mix5R50_k5	mix5R50	5000	5	--dims 2 --dedup 2
+line_mix5R50e5_k4	mix5R50e5	5000	4	
+circ_mix5R50e5_k4	mix5R50e5	5000	4	--circle auto
+d2_mix5R50e5_k4	mix5R50e5	5000	4	--dims 2
+d2dd_mix5R50e5_k4	mix5R50e5	5000	4	--dims 2 --dedup 2
+line_mix5R50e5_k5	mix5R50e5	5000	5	
+circ_mix5R50e5_k5	mix5R50e5	5000	5	--circle auto
+d2_mix5R50e5_k5	mix5R50e5	5000	5	--dims 2
+d2dd_mix5R50e5_k5	mix5R50e5	5000	5	--dims 2 --dedup 2
+d2_hydro_L5000_k5	hydro	5000	5	--dims 2
+d2_hydro_L2000_k4	hydro	2000	4	--dims 2
+d2_mix5_L5000_k5	mix5	5000	5	--dims 2

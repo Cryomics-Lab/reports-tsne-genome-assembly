@@ -1,0 +1,12 @@
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 20 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydroR20_L5000_k4.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydroR50_L5000_k4.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --error 0.05 --k 4 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydroR50e5_L5000_k4.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --k 4 genomes/GCF_000020665.1_genomic.fna.gz > shreds/stenoR50_L5000_k4.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz > shreds/mix5R50_L5000_k4.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --error 0.05 --k 4 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz > shreds/mix5R50e5_L5000_k4.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 20 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydroR20_L5000_k5.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydroR50_L5000_k5.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --error 0.05 --k 5 genomes/GCF_000020785.1_genomic.fna.gz > shreds/hydroR50e5_L5000_k5.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --k 5 genomes/GCF_000020665.1_genomic.fna.gz > shreds/stenoR50_L5000_k5.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz > shreds/mix5R50_L5000_k5.tsv
+python3 /data/dev/fastsne/tools/shred_tnf.py --len 5000 --cov 50 --error 0.05 --k 5 genomes/GCF_000020785.1_genomic.fna.gz genomes/GCF_000020945.1_genomic.fna.gz genomes/GCF_000246985.2_genomic.fna.gz genomes/GCF_000020225.1_genomic.fna.gz genomes/GCF_000020665.1_genomic.fna.gz > shreds/mix5R50e5_L5000_k5.tsv

@@ -1,0 +1,20 @@
+{"tag": "line_hydroS5000_k5", "n": 312, "contigs": 312, "ng50_kb": 5.0, "joined": 0.0, "purity": 1.0, "near": 0.03858520900321544, "rho": 0.12593809835008485, "largest": 0.003206127037012813, "set": "hydroS5000", "L": 5000, "k": 5, "args": "", "secs": 6.2}
+{"tag": "circ_hydroS5000_k5", "n": 312, "contigs": 312, "ng50_kb": 5.0, "joined": 0.0, "purity": 1.0, "near": 0.03215434083601286, "rho": 0.15850098659853856, "largest": 0.003206127037012813, "set": "hydroS5000", "L": 5000, "k": 5, "args": "--circle auto", "secs": 9.5}
+{"tag": "d2_hydroS5000_k5", "set": "hydroS5000", "L": 5000, "k": 5, "args": "--dims 2", "secs": 31.0}
+{"tag": "line_hydroS2500_k5", "n": 624, "contigs": 186, "ng50_kb": 15.0, "joined": 0.7030497592295345, "purity": 1.0, "near": 0.7704654895666132, "rho": 0.3309952833683171, "largest": 0.030458206851621723, "set": "hydroS2500", "L": 5000, "k": 5, "args": "", "secs": 4.5}
+{"tag": "circ_hydroS2500_k5", "n": 624, "contigs": 157, "ng50_kb": 20.0, "joined": 0.7479935794542536, "purity": 1.0, "near": 0.8041733547351525, "rho": 0.48469574021484135, "largest": 0.024045952777596098, "set": "hydroS2500", "L": 5000, "k": 5, "args": "--circle auto", "secs": 6.0}
+{"tag": "d2_hydroS2500_k5", "set": "hydroS2500", "L": 5000, "k": 5, "args": "--dims 2", "secs": 51.6}
+{"tag": "line_hydroS1000_k5", "n": 1560, "contigs": 175, "ng50_kb": 23.0, "joined": 0.8883899935856319, "purity": 1.0, "near": 0.9050673508659397, "rho": 0.4451122233114254, "largest": 0.029496368740517878, "set": "hydroS1000", "L": 5000, "k": 5, "args": "", "secs": 4.8}
+{"tag": "circ_hydroS1000_k5", "n": 1560, "contigs": 146, "ng50_kb": 26.0, "joined": 0.9063502245028865, "purity": 1.0, "near": 0.9127645926876202, "rho": 0.2093447669006337, "largest": 0.033343721184933256, "set": "hydroS1000", "L": 5000, "k": 5, "args": "--circle auto", "secs": 9.2}
+{"tag": "d2_hydroS1000_k5", "set": "hydroS1000", "L": 5000, "k": 5, "args": "--dims 2", "secs": 82.8}
+{"tag": "line_hydroS250_k5", "n": 6239, "contigs": 237, "ng50_kb": 37.5, "joined": 0.9621673613337608, "purity": 1.0, "near": 0.9672972106444373, "rho": 0.5336959526187354, "largest": 0.1258404862027529, "set": "hydroS250", "L": 5000, "k": 5, "args": "", "secs": 6.2}
+{"tag": "circ_hydroS250_k5", "n": 6239, "contigs": 149, "ng50_kb": 44.5, "joined": 0.9762744469381212, "purity": 1.0, "near": 0.977236293683873, "rho": 0.29634808146496955, "largest": 0.09842810003629336, "set": "hydroS250", "L": 5000, "k": 5, "args": "--circle auto", "secs": 17.2}
+{"tag": "d2_hydroS250_k5", "set": "hydroS250", "L": 5000, "k": 5, "args": "--dims 2", "secs": 146.4}
+{"tag": "line_hydroR5_k5", "n": 1560, "contigs": 213, "ng50_kb": 31.8, "joined": 0.8640153944836434, "purity": 1.0, "near": 0.8980115458627326, "rho": 0.33628595723073895, "largest": 0.05135702532968604, "set": "hydroR5", "L": 5000, "k": 5, "args": "", "secs": 4.0}
+{"tag": "circ_hydroR5_k5", "n": 1560, "contigs": 215, "ng50_kb": 33.6, "joined": 0.8620910840282232, "purity": 1.0, "near": 0.8967286722257858, "rho": 0.26109672578318394, "largest": 0.05357181788685449, "set": "hydroR5", "L": 5000, "k": 5, "args": "--circle auto", "secs": 9.5}
+{"tag": "d2_hydroR5_k5", "set": "hydroR5", "L": 5000, "k": 5, "args": "--dims 2", "secs": 67.9}
+{"tag": "d2dd_hydroR5_k5", "set": "hydroR5", "L": 5000, "k": 5, "args": "--dims 2 --dedup 2", "secs": 71.5}
+{"tag": "line_hydroR10_k5", "n": 3119, "contigs": 167, "ng50_kb": 75.6, "joined": 0.9467607440667094, "purity": 1.0, "near": 0.962796664528544, "rho": 0.46951673675192196, "largest": 0.07824168298585328, "set": "hydroR10", "L": 5000, "k": 5, "args": "", "secs": 6.6}
+{"tag": "circ_hydroR10_k5", "n": 3119, "contigs": 164, "ng50_kb": 79.4, "joined": 0.9474021808851828, "purity": 1.0, "near": 0.9631173829377806, "rho": 0.31404294429545115, "largest": 0.0730887956119663, "set": "hydroR10", "L": 5000, "k": 5, "args": "--circle auto", "secs": 16.0}
+{"tag": "d2_hydroR10_k5", "set": "hydroR10", "L": 5000, "k": 5, "args": "--dims 2", "secs": 88.6}
+{"tag": "d2dd_hydroR10_k5", "set": "hydroR10", "L": 5000, "k": 5, "args": "--dims 2 --dedup 2", "secs": 87.9}
