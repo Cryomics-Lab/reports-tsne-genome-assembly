@@ -98,8 +98,17 @@ for tag, r in res.items():
                      rank=np.round(rank[keep] / len(x) * 1000).astype(int).tolist(),
                      pos=np.round(pos[keep] / 1e3).astype(int).tolist(), g=gi[keep].tolist())
     dots[key]["glen"] = [round(sum(ln[k] for k in ln if k.startswith(g + "|")) / 1e3) for g in SETS[base]]   # kb per genome
-    if head[1] == "angle":   # circle maps: angle on the circle in tenths of a degree, for the polar view
-        dots[key]["ang"] = np.round(x[keep] * 10).astype(int).tolist()
+    if head[1] == "angle":
+        # circle maps, for the polar view: the arc the pieces fill (degrees; it starts after the largest empty gap)
+        # and each piece's place along that arc in ten-thousandths, so that narrow arcs keep their order
+        xs = np.sort(x)
+        gaps = np.diff(np.r_[xs, xs[0] + 360])
+        j = int(np.argmax(gaps))
+        start = xs[(j + 1) % len(xs)]
+        arc = 360 - gaps[j]
+        dots[key]["arc_start"] = round(float(start), 2)
+        dots[key]["arc"] = round(float(arc), 2)
+        dots[key]["ang"] = np.round(np.mod(x[keep] - start, 360) / max(arc, 1e-9) * 9999).astype(int).tolist()
 json.dump(dots, open(f"{OUT}/dotplots.json", "w"), separators=(",", ":"))
 
 # all scored 1D / circle runs
