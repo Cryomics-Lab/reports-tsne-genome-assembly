@@ -1,0 +1,15 @@
+circC150_hydro_L5000_k5	hydro	5000	5	--circle 23.873
+circC250_hydro_L5000_k5	hydro	5000	5	--circle 39.789
+circC350_hydro_L5000_k5	hydro	5000	5	--circle 55.704
+circC150_hydro_L2000_k5	hydro	2000	5	--circle 23.873
+circC250_hydro_L2000_k5	hydro	2000	5	--circle 39.789
+circC350_hydro_L2000_k5	hydro	2000	5	--circle 55.704
+circC150_steno_L10000_k5	steno	10000	5	--circle 23.873
+circC250_steno_L10000_k5	steno	10000	5	--circle 39.789
+circC350_steno_L10000_k5	steno	10000	5	--circle 55.704
+circC150_mix5_L10000_k5	mix5	10000	5	--circle 23.873
+circC250_mix5_L10000_k5	mix5	10000	5	--circle 39.789
+circC350_mix5_L10000_k5	mix5	10000	5	--circle 55.704
+circC150_hydroR50_L5000_k5	hydroR50	5000	5	--circle 23.873
+circC250_hydroR50_L5000_k5	hydroR50	5000	5	--circle 39.789
+circC350_hydroR50_L5000_k5	hydroR50	5000	5	--circle 55.704
