@@ -10,7 +10,7 @@ shape of a read's neighbourhood shows its coverage.
 
 Maps were made with [fastsne](https://github.com/rec3141/fastsne) (CPU build). Commit `2e6eefa` adds
 `--dims 1`, `--circle` and `--init random`, and `tools/shred_tnf.py`, which cuts genomes into overlapping windows or
-simulated reads and writes their canonical 4- or 5-mer counts. Commit `d057263` (fastsne PR #2) optimises the
+simulated reads and writes their canonical 4- or 5-mer counts. Commit `31cc050` (fastsne PR #2) optimises the
 circle's radius with the positions and adds `--trace`. All circle maps in `results/` were made with it
 (`jobs/circ2_jobs.txt`). `jobs/jobs_circfix.tsv` holds the fixed-circumference test that came before it.
 
@@ -27,7 +27,9 @@ circle's radius with the positions and adds `--trace`. All circle maps in `resul
     exploratory PNGs.
   - `slink.py`, `slink_stats.py` and `make_worm_clusters.py` cut the 2D read maps into worms by single-linkage
     clustering and measure how one-to-one worms are with stretches of chromosome.
-  - `anim_circle.py` draws the circle animation from a map and its `--trace` file.
+  - `anim_circle.py` draws the circle animation from a map and its `--trace` file. `trace_stats.py` measures from
+    the same file when the arrangement settles (`results/trace_stats_mix5_circle.tsv`; commands in
+    `jobs/anim_cmds.sh`).
   - `make_report_data.py OUTDIR` writes the CSV and JSON files the report's figures load. `make_worm_clusters.py
     OUTDIR` writes `worm_clusters.json`.
 - `jobs/`: the shredding commands (`shred_cmds*.txt`, `mixdepth_cmds.sh`) and job lists (`jobs_*.tsv`,
